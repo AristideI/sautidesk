@@ -126,5 +126,12 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
 
+  {
+    files: ["app/contexts/**/*.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+
   prettier,
 );
