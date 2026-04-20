@@ -67,7 +67,10 @@ export default function Login() {
               Welcome to Sauti Desk
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-indigo-100">
-              x
+              Sauti Desk is your unified platform for managing support tickets,
+              communication, and knowledge sharing. Whether you&apos;re an
+              organization owner, team member, or client, everything you need is
+              in one place.
             </p>
           </div>
 

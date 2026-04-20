@@ -1,3 +1,5 @@
+"use client";
+
 import {
   isRouteErrorResponse,
   Links,
@@ -7,6 +9,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { RoleProvider } from "./contexts/roleContext";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "./contexts/theme";
 
 import type { Route } from "./+types/root";
@@ -28,7 +31,7 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,7 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           suppressHydrationWarning
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -52,7 +55,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <ThemeProvider>
-      <Outlet />
+      <RoleProvider>
+        <Outlet />
+      </RoleProvider>
     </ThemeProvider>
   );
 }
