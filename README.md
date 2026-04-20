@@ -6,6 +6,8 @@ A modern, production-ready template for building full-stack React applications u
 
 ## Features
 
+==> to be modified
+
 - 🚀 Server-side rendering
 - ⚡️ Hot Module Replacement (HMR)
 - 📦 Asset bundling and optimization
