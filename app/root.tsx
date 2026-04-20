@@ -9,6 +9,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { AuthProvider } from "./contexts/authContext";
 import { RoleProvider } from "./contexts/roleContext";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "./contexts/theme";
 
@@ -55,9 +56,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <ThemeProvider>
-      <RoleProvider>
-        <Outlet />
-      </RoleProvider>
+      <AuthProvider>
+        <RoleProvider>
+          <Outlet />
+        </RoleProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

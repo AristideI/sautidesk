@@ -1,36 +1,167 @@
-import { createContext } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+
+import { API } from "~/api";
+import { JWT_STORAGE_KEY, ROLE_STORAGE_KEY, USER_STORAGE_KEY } from "~/config";
 
 import type { User } from "~/types/models/backendUser";
 import type { Role } from "~/types/role.type";
 
-interface AuthContextType {
+type AuthContextValue = {
   user: User | null;
   token: string | null;
   role: Role | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+};
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const AUTH_CHANGE_EVENT = "sautidesk:auth-change";
+
+function emitAuthChange() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 }
 
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  token: null,
-  login: async () => {},
-  logout: () => {},
-  role: null,
-});
+function subscribe(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener(AUTH_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(AUTH_CHANGE_EVENT, callback);
+  };
+}
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <AuthContext.Provider
-      value={{
-        user: null,
-        token: null,
-        role: null,
-        login: async () => {},
-        logout: () => {},
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+function readString(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function readJson<T>(key: string): T | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.error(`Failed to persist ${key}:`, err);
+  }
+}
+
+function writeString(key: string, value: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch (err) {
+    console.error(`Failed to persist ${key}:`, err);
+  }
+}
+
+function clearStorage() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(JWT_STORAGE_KEY);
+  window.localStorage.removeItem(USER_STORAGE_KEY);
+  window.localStorage.removeItem(ROLE_STORAGE_KEY);
+}
+
+const getServerToken = () => null;
+const getServerUser = () => null;
+const getServerRole = () => null;
+
+const getToken = () => readString(JWT_STORAGE_KEY);
+const getUser = () => readJson<User>(USER_STORAGE_KEY);
+const getRole = () => readJson<Role>(ROLE_STORAGE_KEY);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const token = useSyncExternalStore(subscribe, getToken, getServerToken);
+  const user = useSyncExternalStore(subscribe, getUser, getServerUser);
+  const role = useSyncExternalStore(subscribe, getRole, getServerRole);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const login = useCallback(async (email: string, password: string) => {
+    setIsLoading(true);
+    try {
+      const { jwt, user: basicUser } = await API.authService.login(
+        email,
+        password,
+      );
+
+      writeString(JWT_STORAGE_KEY, jwt);
+
+      let fullUser: User = basicUser;
+      try {
+        fullUser = await API.authService.getCurrentUser();
+      } catch (err) {
+        console.error("Failed to fetch populated user after login:", err);
+      }
+
+      writeJson(USER_STORAGE_KEY, fullUser);
+
+      const resolvedRole = fullUser.role ?? null;
+      if (resolvedRole) {
+        writeJson(ROLE_STORAGE_KEY, resolvedRole);
+      } else if (typeof window !== "undefined") {
+        window.localStorage.removeItem(ROLE_STORAGE_KEY);
+      }
+
+      emitAuthChange();
+    } catch (err) {
+      clearStorage();
+      emitAuthChange();
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const logout = useCallback(() => {
+    clearStorage();
+    emitAuthChange();
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      token,
+      role,
+      isAuthenticated: Boolean(token),
+      isLoading,
+      login,
+      logout,
+    }),
+    [user, token, role, isLoading, login, logout],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return ctx;
 }
