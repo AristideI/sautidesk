@@ -1,6 +1,6 @@
 import strapi from "../instance";
 
-import type { Role } from "../../types";
+import type { Role } from "../../types/role.type";
 
 type GetRolesResponse = { roles: Role[] } | Role[];
 

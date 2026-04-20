@@ -21,7 +21,7 @@ export interface BackendOrganisation {
   updatedAt: Date;
 }
 
-export class Organisation implements BackendOrganisation {
+export class Organisation {
   id: string;
   documentId: string;
   name: string;
@@ -29,10 +29,10 @@ export class Organisation implements BackendOrganisation {
   description: string;
   organisation_status: OrganisationStatus;
   subscription_plan: SubscriptionPlan;
-  trial_ends_at: Date;
-  trial_status: TrialStatus;
-  subscription_ends_at: Date;
-  subscription_status: SubscriptionStatus;
+  trialEndsAt: Date;
+  trialStatus: TrialStatus;
+  subscriptionEndsAt: Date;
+  subscriptionStatus: SubscriptionStatus;
   createdAt: Date;
   updatedAt: Date;
 
@@ -44,10 +44,10 @@ export class Organisation implements BackendOrganisation {
     this.description = organisation.description;
     this.organisation_status = organisation.organisation_status;
     this.subscription_plan = organisation.subscription_plan;
-    this.trial_ends_at = organisation.trial_ends_at;
-    this.trial_status = organisation.trial_status;
-    this.subscription_ends_at = organisation.subscription_ends_at;
-    this.subscription_status = organisation.subscription_status;
+    this.trialEndsAt = organisation.trial_ends_at;
+    this.trialStatus = organisation.trial_status;
+    this.subscriptionEndsAt = organisation.subscription_ends_at;
+    this.subscriptionStatus = organisation.subscription_status;
     this.createdAt = organisation.createdAt;
     this.updatedAt = organisation.updatedAt;
   }

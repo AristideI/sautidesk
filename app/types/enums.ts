@@ -28,3 +28,10 @@ export enum SubscriptionPlan {
   PRO = "PRO",
   ENTERPRISE = "ENTERPRISE",
 }
+
+export enum RoleType {
+  SUPER_ADMIN = "super_admin",
+  ADMIN = "admin",
+  DEPARTMENT_MANAGER = "department_manager",
+  AGENT = "agent",
+}
