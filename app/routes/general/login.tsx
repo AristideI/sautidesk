@@ -43,7 +43,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-2 dark:bg-gray-950">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-primary to-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="from-primary relative hidden overflow-hidden bg-gradient-to-br to-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"
@@ -67,7 +67,7 @@ export default function Login() {
               Welcome to Sauti Desk
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-indigo-100">
-             x
+              x
             </p>
           </div>
 
