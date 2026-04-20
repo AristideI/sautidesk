@@ -52,14 +52,38 @@ function readString(key: string): string | null {
   }
 }
 
+/**
+ * Cache parsed JSON values per-key so that `useSyncExternalStore` gets a
+ * stable reference as long as the underlying localStorage string is unchanged.
+ * Returning a fresh `JSON.parse(...)` object on every call would cause React
+ * to treat every render as a new snapshot and loop infinitely.
+ */
+const jsonCache = new Map<string, { raw: string | null; value: unknown }>();
+
 function readJson<T>(key: string): T | null {
   if (typeof window === "undefined") return null;
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
+    raw = window.localStorage.getItem(key);
   } catch {
     return null;
   }
+
+  const cached = jsonCache.get(key);
+  if (cached && cached.raw === raw) {
+    return cached.value as T | null;
+  }
+
+  let value: T | null = null;
+  if (raw) {
+    try {
+      value = JSON.parse(raw) as T;
+    } catch {
+      value = null;
+    }
+  }
+  jsonCache.set(key, { raw, value });
+  return value;
 }
 
 function writeJson(key: string, value: unknown) {

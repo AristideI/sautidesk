@@ -1,19 +1,48 @@
+import axios from "axios";
 import {
+  AlertCircle,
   BotMessageSquare,
   Eye,
   EyeOff,
   FileChartColumn,
   Lightbulb,
+  Loader2,
   Lock,
   Mail,
   Scale,
   Ticket,
   UsersRound,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 
 import { ThemeToggle } from "../../components/theme-toggle";
+import { useAuth } from "../../contexts/authContext";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_MIN_LENGTH = 6;
+
+type FieldErrors = {
+  email?: string;
+  password?: string;
+};
+
+function extractErrorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as
+      | { error?: { message?: string } }
+      | undefined;
+    if (data?.error?.message) return data.error.message;
+    if (err.response?.status === 400 || err.response?.status === 401) {
+      return "Invalid email or password.";
+    }
+    if (err.code === "ERR_NETWORK") {
+      return "Unable to reach the server. Check your connection and try again.";
+    }
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return "Something went wrong. Please try again.";
+}
 
 const features = [
   { icon: BotMessageSquare, label: "AI Agent" },
@@ -35,10 +64,51 @@ export function meta() {
 }
 
 export default function Login() {
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+  const { login, isAuthenticated, isLoading } = useAuth();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
+  function validate(): FieldErrors {
+    const errors: FieldErrors = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      errors.email = "Email is required.";
+    } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (!password) {
+      errors.password = "Password is required.";
+    } else if (password.length < PASSWORD_MIN_LENGTH) {
+      errors.password = `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
+    }
+    return errors;
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitError(null);
+
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    try {
+      await login(email.trim(), password);
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      setSubmitError(extractErrorMessage(err));
+    }
   };
 
   return (
@@ -137,6 +207,19 @@ export default function Login() {
                 className="mt-8 space-y-5"
                 noValidate
               >
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                  >
+                    <AlertCircle
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0"
+                    />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
                 <div className="space-y-1.5">
                   <label
                     htmlFor="email"
@@ -155,9 +238,36 @@ export default function Login() {
                       type="email"
                       autoComplete="email"
                       placeholder="you@company.com"
-                      className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pr-3 pl-10 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (fieldErrors.email) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            email: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={
+                        fieldErrors.email ? "email-error" : undefined
+                      }
+                      disabled={isLoading}
+                      className={`w-full rounded-lg border bg-white py-2.5 pr-3 pl-10 text-sm text-gray-900 transition placeholder:text-gray-400 focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500 ${
+                        fieldErrors.email
+                          ? "border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-800"
+                          : "border-gray-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-gray-700"
+                      }`}
                     />
                   </div>
+                  {fieldErrors.email && (
+                    <p
+                      id="email-error"
+                      className="text-xs text-red-600 dark:text-red-400"
+                    >
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -186,7 +296,26 @@ export default function Login() {
                       type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
                       placeholder="Enter your password"
-                      className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pr-10 pl-10 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (fieldErrors.password) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            password: undefined,
+                          }));
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={
+                        fieldErrors.password ? "password-error" : undefined
+                      }
+                      disabled={isLoading}
+                      className={`w-full rounded-lg border bg-white py-2.5 pr-10 pl-10 text-sm text-gray-900 transition placeholder:text-gray-400 focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500 ${
+                        fieldErrors.password
+                          ? "border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-800"
+                          : "border-gray-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-gray-700"
+                      }`}
                     />
                     <button
                       type="button"
@@ -204,13 +333,28 @@ export default function Login() {
                       )}
                     </button>
                   </div>
+                  {fieldErrors.password && (
+                    <p
+                      id="password-error"
+                      className="text-xs text-red-600 dark:text-red-400"
+                    >
+                      {fieldErrors.password}
+                    </p>
+                  )}
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900"
+                  disabled={isLoading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70 dark:focus-visible:ring-offset-gray-900"
                 >
-                  Sign In
+                  {isLoading && (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  )}
+                  {isLoading ? "Signing in…" : "Sign In"}
                 </button>
               </form>
 
