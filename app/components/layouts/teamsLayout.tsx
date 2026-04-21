@@ -1,12 +1,4 @@
-import {
-  Building2,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  type LucideIcon,
-  Users,
-  UsersRound,
-} from "lucide-react";
+import { Building2, type LucideIcon, Users, UsersRound } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 
 import { cn } from "~/helper/cn";
@@ -96,41 +88,7 @@ export default function TeamsLayout() {
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-gray-950">
-          <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-            <div className="relative min-w-[200px] flex-1">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
-              />
-              <input
-                type="search"
-                placeholder="Search name or email or title"
-                className="focus:border-primary focus:ring-primary w-full rounded-md border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-              />
-            </div>
-
-            <div className="ml-auto flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-              <span>0 of 0</span>
-              <button
-                type="button"
-                aria-label="Previous page"
-                className="rounded border border-gray-200 p-1 text-gray-400 disabled:opacity-40 dark:border-gray-700"
-                disabled
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next page"
-                className="rounded border border-gray-200 p-1 text-gray-400 disabled:opacity-40 dark:border-gray-700"
-                disabled
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </header>
-
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <Outlet />
           </div>
         </div>

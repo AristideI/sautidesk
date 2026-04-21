@@ -387,9 +387,7 @@ export default function AuthLayout() {
   }
 
   if (!isAuthenticated) {
-    return (
-      <Navigate to="/login" replace state={loginRedirectState} />
-    );
+    return <Navigate to="/login" replace state={loginRedirectState} />;
   }
 
   const isTeamsArea = pathname.startsWith("/teams");
@@ -398,9 +396,7 @@ export default function AuthLayout() {
     <div
       className={cn(
         "flex bg-gray-50 dark:bg-gray-950",
-        isTeamsArea
-          ? "h-svh max-h-svh overflow-hidden"
-          : "min-h-screen",
+        isTeamsArea ? "h-svh max-h-svh overflow-hidden" : "min-h-screen",
       )}
     >
       <aside className="bg-primary sticky top-0 flex h-screen w-14 shrink-0 flex-col items-center py-3">

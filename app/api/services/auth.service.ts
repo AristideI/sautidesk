@@ -9,12 +9,16 @@ export type LoginResponse = {
 
 export const authService = {
   login: async (email: string, password: string): Promise<LoginResponse> => {
-    const response = await strapi.post<LoginResponse>("/auth/local", {
-      identifier: email,
-      password,
-  }, {
-    params: { populate: "profile,role" },
-  });
+    const response = await strapi.post<LoginResponse>(
+      "/auth/local",
+      {
+        identifier: email,
+        password,
+      },
+      {
+        params: { populate: "profile,role" },
+      },
+    );
     return response.data;
   },
 

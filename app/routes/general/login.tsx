@@ -26,7 +26,11 @@ const PASSWORD_MIN_LENGTH = 6;
 
 /** Same-origin path only — blocks `//evil.com` open redirects. */
 function getSafeRedirectPath(path: unknown, fallback: string): string {
-  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/") ||
+    path.startsWith("//")
+  ) {
     return fallback;
   }
   return path;

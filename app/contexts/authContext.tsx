@@ -125,9 +125,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const role = useSyncExternalStore(subscribe, getRole, getServerRole);
   const [isLoading, setIsLoading] = useState(false);
 
-  console.log('============================================');
+  console.log("============================================");
   console.log(user);
-  console.log('============================================');
+  console.log("============================================");
 
   const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
