@@ -24,6 +24,6 @@ export default function TeamsAgents() {
       loading={loading}
       error={error}
       onRetry={refetch}
-    />
+      />
   );
 }

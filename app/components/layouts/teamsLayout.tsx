@@ -47,9 +47,9 @@ const SECTIONS: TeamSection[] = [
 
 export default function TeamsLayout() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-gray-50 dark:bg-gray-950">
-      <div className="flex min-h-0 flex-1">
-        <aside className="flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <aside className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
           {SECTIONS.map((section) => {
             const Icon = section.icon;
             return (
@@ -95,7 +95,7 @@ export default function TeamsLayout() {
           })}
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col bg-white dark:bg-gray-950">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-gray-950">
           <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
             <div className="relative min-w-[200px] flex-1">
               <Search
@@ -130,7 +130,7 @@ export default function TeamsLayout() {
             </div>
           </header>
 
-          <div className="min-h-[200px] flex-1 p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <Outlet />
           </div>
         </div>

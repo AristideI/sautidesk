@@ -395,8 +395,15 @@ export default function AuthLayout() {
   const isTeamsArea = pathname.startsWith("/teams");
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
-      <aside className="bg-primary sticky top-0 flex h-screen w-14 flex-col items-center py-3">
+    <div
+      className={cn(
+        "flex bg-gray-50 dark:bg-gray-950",
+        isTeamsArea
+          ? "h-svh max-h-svh overflow-hidden"
+          : "min-h-screen",
+      )}
+    >
+      <aside className="bg-primary sticky top-0 flex h-screen w-14 shrink-0 flex-col items-center py-3">
         <div className="flex h-10 w-10 items-center justify-center">
           <img
             src="/logo/logoWhite.png"
@@ -417,7 +424,12 @@ export default function AuthLayout() {
           ))}
         </nav>
       </aside>
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section
+        className={cn(
+          "flex min-w-0 flex-1 flex-col",
+          isTeamsArea && "min-h-0 overflow-hidden",
+        )}
+      >
         <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
           <div className="flex items-center justify-between gap-4 px-6 py-2">
             <Breadcrumb />
@@ -453,7 +465,9 @@ export default function AuthLayout() {
         <main
           className={cn(
             "flex-1",
-            isTeamsArea ? "flex min-h-0 flex-col p-0" : "px-6 py-8",
+            isTeamsArea
+              ? "flex min-h-0 flex-col overflow-hidden p-0"
+              : "px-6 py-8",
           )}
         >
           <Outlet />
