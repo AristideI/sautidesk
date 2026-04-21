@@ -2,7 +2,6 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Search,
   type LucideIcon,
   Users,
@@ -98,27 +97,6 @@ export default function TeamsLayout() {
 
         <div className="flex min-w-0 flex-1 flex-col bg-white dark:bg-gray-950">
           <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                Sort By:
-              </span>
-              <select
-                aria-label="Sort by"
-                className="rounded-md border border-gray-200 bg-white px-2 py-1.5 text-sm text-gray-800 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-                defaultValue="name"
-              >
-                <option value="name">Name</option>
-                <option value="created">Created date</option>
-              </select>
-              <button
-                type="button"
-                aria-label="Sort ascending"
-                className="rounded-md border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
-              >
-                <ChevronUp className="h-4 w-4" />
-              </button>
-            </div>
-
             <div className="relative min-w-[200px] flex-1">
               <Search
                 aria-hidden="true"

@@ -11,6 +11,7 @@ interface BackendUser {
   profile: { url: string; alt: string };
   state: "active" | "inactive" | "suspended";
   role: Role;
+  createdAt: Date;
 }
 
 export class User implements BackendUser {
@@ -23,7 +24,7 @@ export class User implements BackendUser {
   profile: { url: string; alt: string };
   state: "active" | "inactive" | "suspended";
   role: Role;
-
+  createdAt: Date;
   constructor(user: BackendUser) {
     this.id = user.id;
     this.email = user.email;
@@ -34,5 +35,6 @@ export class User implements BackendUser {
     this.profile = user.profile;
     this.state = user.state;
     this.role = user.role;
+    this.createdAt = user.createdAt;
   }
 }
