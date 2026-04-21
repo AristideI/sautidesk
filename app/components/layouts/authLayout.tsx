@@ -9,7 +9,6 @@ import {
   Contact,
   Contrast,
   FileChartColumn,
-  Group,
   House,
   IdCard,
   Languages,
@@ -20,7 +19,6 @@ import {
   Settings,
   Ticket,
   Users,
-  UsersRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -46,9 +44,7 @@ type NavItem = {
 const primaryNav: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: House },
   { to: "/tickets", label: "Tickets", icon: Ticket },
-  { to: "/departments", label: "Departments", icon: Group },
-  { to: "/managers", label: "Managers", icon: Users },
-  { to: "/agents", label: "Agents", icon: UsersRound },
+  { to: "/teams", label: "Teams", icon: Users },
   { to: "/contacts", label: "Contacts", icon: Contact },
   { to: "/knowledge-base", label: "Knowledge base", icon: BookOpenText },
   { to: "/conversations", label: "Conversations", icon: MessagesSquare },
@@ -345,10 +341,13 @@ function UserMenu({
 export default function AuthLayout() {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
+
+  const isTeamsArea = pathname.startsWith("/teams");
 
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -405,7 +404,12 @@ export default function AuthLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-6 py-8">
+        <main
+          className={cn(
+            "flex-1",
+            isTeamsArea ? "flex min-h-0 flex-col p-0" : "px-6 py-8",
+          )}
+        >
           <Outlet />
         </main>
       </section>

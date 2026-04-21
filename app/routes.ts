@@ -2,6 +2,7 @@ import {
   type RouteConfig,
   index,
   layout,
+  prefix,
   route,
 } from "@react-router/dev/routes";
 
@@ -11,9 +12,18 @@ export default [
   layout("./components/layouts/authLayout.tsx", [
     route("/dashboard", "./routes/authPages/dashboard.tsx"),
     route("/tickets", "./routes/authPages/tickets.tsx"),
-    route("/departments", "./routes/authPages/departments.tsx"),
-    route("/managers", "./routes/authPages/managers.tsx"),
-    route("/agents", "./routes/authPages/agents.tsx"),
+    layout(
+      "./components/layouts/teamsLayout.tsx",
+      prefix("teams", [
+        index("./routes/authPages/teams/index.tsx"),
+        route("managers/:status", "./routes/authPages/teams/managers.tsx"),
+        route("agents/:status", "./routes/authPages/teams/agents.tsx"),
+        route(
+          "departments/:status",
+          "./routes/authPages/teams/departments.tsx",
+        ),
+      ]),
+    ),
     route("/contacts", "./routes/authPages/contacts.tsx"),
     route("/knowledge-base", "./routes/authPages/knowledgeBase.tsx"),
     route("/conversations", "./routes/authPages/conversations.tsx"),
