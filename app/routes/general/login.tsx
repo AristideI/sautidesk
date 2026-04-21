@@ -16,8 +16,10 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { ThemeToggle } from "../../components/theme-toggle";
-import { useAuth } from "../../contexts/authContext";
+import { ThemeToggle } from "~/components/theme-toggle";
+import { Button } from "~/components/ui/button";
+import { getButtonClassNames } from "~/components/ui/button-styles";
+import { useAuth } from "~/contexts/authContext";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN_LENGTH = 6;
@@ -183,7 +185,10 @@ export default function Login() {
             <ThemeToggle />
             <Link
               to="#"
-              className="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950"
+              className={getButtonClassNames({
+                variant: "primary",
+                size: "md",
+              })}
             >
               Book a Demo
             </Link>
@@ -343,19 +348,23 @@ export default function Login() {
                   )}
                 </div>
 
-                <button
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   disabled={isLoading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70 dark:focus-visible:ring-offset-gray-900"
+                  leftIcon={
+                    isLoading ? (
+                      <Loader2
+                        aria-hidden="true"
+                        className="size-4 animate-spin"
+                      />
+                    ) : undefined
+                  }
                 >
-                  {isLoading && (
-                    <Loader2
-                      aria-hidden="true"
-                      className="size-4 animate-spin"
-                    />
-                  )}
                   {isLoading ? "Signing in…" : "Sign In"}
-                </button>
+                </Button>
               </form>
 
               <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
