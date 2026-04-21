@@ -13,8 +13,8 @@ import {
   Ticket,
   UsersRound,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { ThemeToggle } from "~/components/theme-toggle";
 import { Button } from "~/components/ui/button";
@@ -23,6 +23,14 @@ import { useAuth } from "~/contexts/authContext";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN_LENGTH = 6;
+
+/** Same-origin path only — blocks `//evil.com` open redirects. */
+function getSafeRedirectPath(path: unknown, fallback: string): string {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+    return fallback;
+  }
+  return path;
+}
 
 type FieldErrors = {
   email?: string;
@@ -67,7 +75,17 @@ export function meta() {
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, isAuthenticated, isLoading } = useAuth();
+
+  const afterAuthPath = useMemo(
+    () =>
+      getSafeRedirectPath(
+        (location.state as { from?: string } | null)?.from,
+        "/dashboard",
+      ),
+    [location.state],
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,9 +95,9 @@ export default function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard", { replace: true });
+      navigate(afterAuthPath, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [afterAuthPath, isAuthenticated, navigate]);
 
   function validate(): FieldErrors {
     const errors: FieldErrors = {};
@@ -107,7 +125,7 @@ export default function Login() {
 
     try {
       await login(email.trim(), password);
-      navigate("/dashboard", { replace: true });
+      navigate(afterAuthPath, { replace: true });
     } catch (err) {
       setSubmitError(extractErrorMessage(err));
     }

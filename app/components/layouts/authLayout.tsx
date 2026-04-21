@@ -12,6 +12,7 @@ import {
   House,
   IdCard,
   Languages,
+  Loader2,
   LogOut,
   type LucideIcon,
   MessagesSquare,
@@ -20,7 +21,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Navigate,
   NavLink,
@@ -31,9 +32,21 @@ import {
 
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/iconButton";
+import { BACKEND_URL } from "~/config";
 import { useAuth } from "~/contexts/authContext";
 import { type Theme, useTheme } from "~/contexts/theme";
 import { cn } from "~/helper/cn";
+import { useHydrated } from "~/hooks/useHydrated";
+
+/** Strapi media URLs are often relative to the API origin. */
+function resolveProfileMediaUrl(url: string | null | undefined): string | null {
+  if (url == null || !String(url).trim()) return null;
+  const u = String(url).trim();
+  if (u.startsWith("http://") || u.startsWith("https://")) return u;
+  const base = (BACKEND_URL ?? "").replace(/\/$/, "");
+  if (!base) return u.startsWith("/") ? u : `/${u}`;
+  return u.startsWith("/") ? `${base}${u}` : `${base}/${u}`;
+}
 
 type NavItem = {
   to: string;
@@ -232,10 +245,12 @@ function SubMenuItem({
 
 function UserMenu({
   name,
+  profile,
   onSignOut,
   onProfile,
 }: {
   name: string;
+  profile?: { url?: string | null; alt?: string | null } | null;
   onSignOut: () => void;
   onProfile: () => void;
 }) {
@@ -243,6 +258,9 @@ function UserMenu({
   const ref = useRef<HTMLDivElement>(null);
   const { theme, setTheme } = useTheme();
   const initial = name.trim().charAt(0).toUpperCase() || "U";
+  const profileImageUrl = resolveProfileMediaUrl(profile?.url ?? undefined);
+  const profileAlt =
+    (profile?.alt && profile.alt.trim()) || name || "Profile photo";
 
   useEffect(() => {
     if (!open) return;
@@ -285,12 +303,22 @@ function UserMenu({
         aria-expanded={open}
         aria-label="Open user menu"
         className={cn(
-          "bg-primary relative inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white",
-          "transition-opacity hover:opacity-90",
+          "relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold transition-opacity hover:opacity-90",
           "focus-visible:ring-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900",
+          profileImageUrl
+            ? "ring-2 ring-gray-200 dark:ring-gray-600"
+            : "bg-primary text-white",
         )}
       >
-        {initial}
+        {profileImageUrl ? (
+          <img
+            src={profileImageUrl}
+            alt={profileAlt}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          initial
+        )}
         <span
           aria-hidden="true"
           className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 dark:border-gray-900"
@@ -339,12 +367,29 @@ function UserMenu({
 }
 
 export default function AuthLayout() {
+  const hydrated = useHydrated();
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const returnTo = `${pathname}${search}`;
+  /** Stable reference — a fresh `{ from }` every render makes `<Navigate>` re-dispatch forever. */
+  const loginRedirectState = useMemo(() => ({ from: returnTo }), [returnTo]);
+
+  if (!hydrated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-950">
+        <Loader2
+          className="text-primary h-8 w-8 animate-spin"
+          aria-label="Loading session"
+        />
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate to="/login" replace state={loginRedirectState} />
+    );
   }
 
   const isTeamsArea = pathname.startsWith("/teams");
@@ -397,6 +442,7 @@ export default function AuthLayout() {
               />
               <UserMenu
                 name={user?.username || user?.email || "U"}
+                profile={user?.profile}
                 onSignOut={logout}
                 onProfile={() => navigate("/settings")}
               />

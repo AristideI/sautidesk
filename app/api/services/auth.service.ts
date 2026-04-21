@@ -12,13 +12,15 @@ export const authService = {
     const response = await strapi.post<LoginResponse>("/auth/local", {
       identifier: email,
       password,
-    });
+  }, {
+    params: { populate: "profile,role" },
+  });
     return response.data;
   },
 
   getCurrentUser: async (): Promise<User> => {
     const response = await strapi.get<User>("/users/me", {
-      params: { populate: "*" },
+      params: { populate: "profile,role" },
     });
     return response.data;
   },
