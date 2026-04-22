@@ -10,6 +10,7 @@ import {
 } from "react-router";
 
 import { AuthProvider } from "./contexts/authContext";
+import { OrganisationProvider } from "./contexts/organisationContext";
 import { RoleProvider } from "./contexts/roleContext";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "./contexts/theme";
 
@@ -57,9 +58,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <RoleProvider>
-          <Outlet />
-        </RoleProvider>
+        <OrganisationProvider>
+          <RoleProvider>
+            <Outlet />
+          </RoleProvider>
+        </OrganisationProvider>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -29,6 +29,8 @@ export type TeamsToolbarProps = {
   onSortDirectionToggle: () => void;
   onAdd?: () => void;
   addLabel?: string;
+  /** When true, the Add button is disabled (e.g. organisation not loaded). */
+  addDisabled?: boolean;
   onExport?: () => void;
   onImport?: () => void;
   /** Inclusive 1-based range start (e.g. 1). */
@@ -54,6 +56,7 @@ export function TeamsToolbar({
   onSortDirectionToggle,
   onAdd,
   addLabel = "Add",
+  addDisabled = false,
   onExport,
   onImport,
   rangeStart,
@@ -83,6 +86,7 @@ export function TeamsToolbar({
           size="md"
           leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
           onClick={onAdd}
+          disabled={addDisabled}
         >
           {addLabel}
         </Button>

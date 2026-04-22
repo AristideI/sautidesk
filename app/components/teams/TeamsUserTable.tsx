@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
 
+import { getDepartmentLabel, getDisplayName } from "./teamsListHelpers";
 import {
   TeamStateBadge,
   TeamSubjectLink,
@@ -117,70 +118,71 @@ export function TeamsUserTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-950">
-          {users.map((user) => (
-            <tr
-              key={user.id}
-              className="transition-colors hover:bg-gray-50/80 dark:hover:bg-gray-900/50"
-            >
-              <TeamTableBodyCell className="text-center">
-                <input
-                  type="checkbox"
-                  checked={selected.has(user.id)}
-                  onChange={() => toggleRow(user.id)}
-                  className="focus:ring-primary/30 size-3.5 rounded border-gray-300 text-gray-900 dark:border-gray-600 dark:bg-gray-900"
-                  aria-label={`Select ${user.username ?? "user"}`}
-                />
-              </TeamTableBodyCell>
-              <TeamTableBodyCell>
-                <div className="flex min-w-[12rem] items-start gap-2">
-                  <Ticket
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-violet-500 opacity-90"
+          {users.map((user) => {
+            const deptLabel = getDepartmentLabel(user);
+            return (
+              <tr
+                key={user.id}
+                className="transition-colors hover:bg-gray-50/80 dark:hover:bg-gray-900/50"
+              >
+                <TeamTableBodyCell className="text-center">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(user.id)}
+                    onChange={() => toggleRow(user.id)}
+                    className="focus:ring-primary/30 size-3.5 rounded border-gray-300 text-gray-900 dark:border-gray-600 dark:bg-gray-900"
+                    aria-label={`Select ${getDisplayName(user) || user.username || "user"}`}
                   />
-                  <TeamSubjectLink id={user.id} title={user.username ?? "—"} />
-                </div>
-              </TeamTableBodyCell>
-              <TeamTableBodyCell>
-                {user.email ? (
-                  <TeamTextLink>{user.email}</TeamTextLink>
-                ) : (
-                  <EmptyCell />
-                )}
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
-                {user.department &&
-                typeof user.department === "object" &&
-                "name" in user.department ? (
-                  (user.department as { name: string }).name
-                ) : (
-                  <EmptyCell />
-                )}
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
-                {user.phone ? user.phone : <EmptyCell />}
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
-                {user.organisation && typeof user.organisation === "object" ? (
-                  user.organisation.name
-                ) : (
-                  <EmptyCell />
-                )}
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="min-w-[8.5rem]">
-                <TeamStateBadge state={user.state} />
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
-                {user.role?.name ?? <EmptyCell />}
-              </TeamTableBodyCell>
-              <TeamTableBodyCell className="whitespace-nowrap text-gray-500 dark:text-gray-400">
-                {user.createdAt ? (
-                  dayjs(user.createdAt).format("DD/MM/YYYY")
-                ) : (
-                  <EmptyCell />
-                )}
-              </TeamTableBodyCell>
-            </tr>
-          ))}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell>
+                  <div className="flex min-w-[12rem] items-start gap-2">
+                    <Ticket
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0 text-violet-500 opacity-90"
+                    />
+                    <TeamSubjectLink
+                      id={user.id}
+                      title={getDisplayName(user) || user.username || "—"}
+                    />
+                  </div>
+                </TeamTableBodyCell>
+                <TeamTableBodyCell>
+                  {user.email ? (
+                    <TeamTextLink>{user.email}</TeamTextLink>
+                  ) : (
+                    <EmptyCell />
+                  )}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
+                  {deptLabel ? deptLabel : <EmptyCell />}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
+                  {user.phone ? user.phone : <EmptyCell />}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
+                  {user.organisation &&
+                  typeof user.organisation === "object" ? (
+                    user.organisation.name
+                  ) : (
+                    <EmptyCell />
+                  )}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="min-w-[8.5rem]">
+                  <TeamStateBadge state={user.state} />
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
+                  {user.role?.name ?? <EmptyCell />}
+                </TeamTableBodyCell>
+                <TeamTableBodyCell className="whitespace-nowrap text-gray-500 dark:text-gray-400">
+                  {user.createdAt ? (
+                    dayjs(user.createdAt).format("DD/MM/YYYY")
+                  ) : (
+                    <EmptyCell />
+                  )}
+                </TeamTableBodyCell>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
