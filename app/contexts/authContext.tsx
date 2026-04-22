@@ -2,7 +2,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -109,6 +111,8 @@ function clearStorage() {
   window.localStorage.removeItem(JWT_STORAGE_KEY);
   window.localStorage.removeItem(USER_STORAGE_KEY);
   window.localStorage.removeItem(ROLE_STORAGE_KEY);
+  jsonCache.delete(USER_STORAGE_KEY);
+  jsonCache.delete(ROLE_STORAGE_KEY);
 }
 
 const getServerToken = () => null;
@@ -124,10 +128,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = useSyncExternalStore(subscribe, getUser, getServerUser);
   const role = useSyncExternalStore(subscribe, getRole, getServerRole);
   const [isLoading, setIsLoading] = useState(false);
+  /** Set after a successful in-app login so we do not call `/users/me` again in the same step. */
+  const skipNextUserRefetch = useRef(false);
 
-  console.log("============================================");
-  console.log(user);
-  console.log("============================================");
+  useEffect(() => {
+    if (!token) return;
+    if (skipNextUserRefetch.current) {
+      skipNextUserRefetch.current = false;
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const fullUser = await API.authService.getCurrentUser();
+        if (cancelled) return;
+        writeJson(USER_STORAGE_KEY, fullUser);
+        const resolvedRole = fullUser.role ?? null;
+        if (resolvedRole) {
+          writeJson(ROLE_STORAGE_KEY, resolvedRole);
+        } else {
+          window.localStorage.removeItem(ROLE_STORAGE_KEY);
+        }
+        emitAuthChange();
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Session refresh failed:", err);
+        clearStorage();
+        emitAuthChange();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
@@ -136,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         password,
       );
+      skipNextUserRefetch.current = true;
 
       writeString(JWT_STORAGE_KEY, jwt);
 
