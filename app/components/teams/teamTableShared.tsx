@@ -31,7 +31,7 @@ export function TeamTableBodyCell({
     <td
       {...rest}
       className={cn(
-        "py-2 align-middle text-sm text-gray-800 dark:text-gray-200",
+        "px-2 py-4 align-middle text-sm text-gray-800 dark:text-gray-200",
         className,
       )}
     >

@@ -135,7 +135,7 @@ export function TeamsUserTable({
                   />
                 </TeamTableBodyCell>
                 <TeamTableBodyCell>
-                  <div className="flex min-w-[12rem] items-start gap-2">
+                  <div className="flex min-w-48 items-start gap-2">
                     <Ticket
                       aria-hidden="true"
                       className="mt-0.5 size-4 shrink-0 text-violet-500 opacity-90"
@@ -167,7 +167,7 @@ export function TeamsUserTable({
                     <EmptyCell />
                   )}
                 </TeamTableBodyCell>
-                <TeamTableBodyCell className="min-w-[8.5rem]">
+                <TeamTableBodyCell className="min-w-34">
                   <TeamStateBadge state={user.state} />
                 </TeamTableBodyCell>
                 <TeamTableBodyCell className="text-gray-700 dark:text-gray-300">
