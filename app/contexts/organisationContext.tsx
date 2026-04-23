@@ -56,7 +56,9 @@ export function OrganisationProvider({ children }: OrganisationProviderProps) {
   const orgKey = useMemo(
     () =>
       isAuthenticated && user
-        ? resolveOrganisationRefKey(user.organisation as UserOrganisationField)
+        ? resolveOrganisationRefKey(
+            user.organisation as unknown as UserOrganisationField,
+          )
         : null,
     [isAuthenticated, user],
   );

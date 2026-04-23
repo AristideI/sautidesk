@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+
 import {
   Contact as ContactClass,
   type BackendContact,
@@ -5,6 +7,14 @@ import {
 } from "~/types/contact";
 
 import strapi from "../instance";
+
+export type CreateContactInput = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  organisation: number;
+};
 
 function unwrapList(data: unknown): Contact[] {
   if (Array.isArray(data)) {
@@ -21,6 +31,15 @@ function unwrapList(data: unknown): Contact[] {
     );
   }
   return [];
+}
+
+function unwrapOne(data: unknown): Contact {
+  if (!data || typeof data !== "object")
+    throw new Error("Empty contact response from API");
+  const root = "data" in data ? (data as { data: unknown }).data : data;
+  if (!root || typeof root !== "object")
+    throw new Error("Invalid contact response");
+  return new ContactClass(root as BackendContact);
 }
 
 function matchesOrganisation(
@@ -59,5 +78,23 @@ export const contactService = {
 
     const all = await this.getContacts();
     return all.filter((c) => matchesOrganisation(c, organisationDocumentId));
+  },
+
+  async createContact(input: CreateContactInput): Promise<Contact> {
+    try {
+      const response = await strapi.post<unknown>(
+        "/contacts",
+        { data: input },
+        { params: { populate: "*" } },
+      );
+      return unwrapOne(response.data);
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.data) {
+        const d = err.response.data as { error?: { message?: string } };
+        const msg = d.error?.message;
+        if (msg) throw new Error(msg);
+      }
+      throw err;
+    }
   },
 };

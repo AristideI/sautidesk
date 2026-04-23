@@ -24,7 +24,15 @@ export default [
         ),
       ]),
     ),
-    route("/contacts", "./routes/authPages/contacts.tsx"),
+    layout(
+      "./components/layouts/contactsLayout.tsx",
+      prefix("contacts", [
+        index("./routes/authPages/contacts/index.tsx"),
+        route("all", "./routes/authPages/contacts/all.tsx"),
+        route("suspended", "./routes/authPages/contacts/suspended.tsx"),
+        route("deleted", "./routes/authPages/contacts/deleted.tsx"),
+      ]),
+    ),
     route("/knowledge-base", "./routes/authPages/knowledgeBase.tsx"),
     route("/conversations", "./routes/authPages/conversations.tsx"),
     route("/ai", "./routes/authPages/ai.tsx"),

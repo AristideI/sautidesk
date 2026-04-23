@@ -6,7 +6,7 @@ import type {
 } from "../enums";
 
 export interface BackendOrganisation {
-  id: string;
+  id: number;
   documentId: string;
   name: string;
   slug: string;
@@ -22,7 +22,7 @@ export interface BackendOrganisation {
 }
 
 export class Organisation {
-  id: string;
+  id: number;
   documentId: string;
   name: string;
   slug: string;

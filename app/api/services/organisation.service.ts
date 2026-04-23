@@ -38,7 +38,7 @@ function toBackendOrganisation(
   raw: Record<string, unknown>,
 ): BackendOrganisation {
   return {
-    id: String(raw.id),
+    id: Number(raw.id),
     documentId: String(raw.documentId ?? raw.id),
     name: String(raw.name ?? ""),
     slug: String(raw.slug ?? ""),

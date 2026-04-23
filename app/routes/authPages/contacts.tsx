@@ -1,5 +1,7 @@
 import { AlertCircle, Loader2, UserRound } from "lucide-react";
+import { useState } from "react";
 
+import { AddContactPanel } from "~/components/contacts/AddContactPanel";
 import {
   TeamTableBodyCell,
   TeamTableHeaderCell,
@@ -118,10 +120,28 @@ export default function Contacts() {
   const { organisation, isLoading: orgLoading } = useOrganisation();
   const orgDocumentId = organisation?.documentId ?? null;
   const { contacts, loading, error, refetch } = useContacts(orgDocumentId);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addPanelKey, setAddPanelKey] = useState(0);
+
+  const canAdd = !orgLoading && organisation != null;
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex shrink-0 items-center justify-end border-b border-gray-200 px-4 py-2 dark:border-gray-800">
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          disabled={!canAdd}
+          onClick={() => {
+            setAddPanelKey((k) => k + 1);
+            setAddOpen(true);
+          }}
+        >
+          New contact
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4">
         <ContactsTable
           contacts={contacts}
           loading={orgLoading || loading}
@@ -129,6 +149,13 @@ export default function Contacts() {
           onRetry={refetch}
         />
       </div>
+      {addOpen ? (
+        <AddContactPanel
+          key={addPanelKey}
+          onClose={() => setAddOpen(false)}
+          onCreated={() => void refetch()}
+        />
+      ) : null}
     </div>
   );
 }

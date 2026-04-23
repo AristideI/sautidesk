@@ -390,7 +390,8 @@ export default function AuthLayout() {
     return <Navigate to="/login" replace state={loginRedirectState} />;
   }
 
-  const isTeamsArea = pathname.startsWith("/teams");
+  const isTeamsArea =
+    pathname.startsWith("/teams") || pathname.startsWith("/contacts");
 
   return (
     <div
