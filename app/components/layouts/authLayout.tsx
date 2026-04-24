@@ -89,7 +89,7 @@ function SideNavLink({ item }: { item: NavItem }) {
           />
           <span
             role="tooltip"
-            className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 translate-x-[-4px] -translate-y-1/2 rounded-md bg-gray-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 dark:bg-gray-800"
+            className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-x-1 -translate-y-1/2 rounded-md bg-gray-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 dark:bg-gray-800"
           >
             {item.label}
           </span>
@@ -391,7 +391,9 @@ export default function AuthLayout() {
   }
 
   const isTeamsArea =
-    pathname.startsWith("/teams") || pathname.startsWith("/contacts");
+    pathname.startsWith("/teams") ||
+    pathname.startsWith("/contacts") ||
+    pathname.startsWith("/tickets");
 
   return (
     <div

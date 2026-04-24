@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   isRouteErrorResponse,
   Links,
@@ -13,10 +14,13 @@ import { AuthProvider } from "./contexts/authContext";
 import { OrganisationProvider } from "./contexts/organisationContext";
 import { RoleProvider } from "./contexts/roleContext";
 import { THEME_INIT_SCRIPT, ThemeProvider } from "./contexts/theme";
+import { TicketProvider } from "./contexts/ticketContext";
 
 import type { Route } from "./+types/root";
 
 import "./app.css";
+
+const queryClient = new QueryClient();
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -56,15 +60,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <OrganisationProvider>
-          <RoleProvider>
-            <Outlet />
-          </RoleProvider>
-        </OrganisationProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <OrganisationProvider>
+            <TicketProvider>
+              <RoleProvider>
+                <Outlet />
+              </RoleProvider>
+            </TicketProvider>
+          </OrganisationProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
