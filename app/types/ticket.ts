@@ -1,6 +1,6 @@
 import type { IActivity } from "./activity";
 import type { IComment, Relationship } from "./comment";
-import type { Contact } from "./contact";
+import type { BackendContact, Contact } from "./contact";
 import type { User } from "./models/backendUser";
 import type { Department } from "./models/department";
 import type { INote } from "./note";
@@ -10,7 +10,7 @@ import type { IHistoryEntry } from "./ticketDepartmentHistory";
 export interface ITicket {
   id: string;
   documentId: string;
-  subject: string;
+  Subject: string;
   description: string;
   transcript: string | null;
   state: TicketState;
@@ -30,14 +30,14 @@ export interface ITicket {
   reopenedCount: number;
   recording: { url: string } | null;
   organisation: Relationship;
-  contact: Contact;
+  contact: BackendContact | null;
   department: Department;
   slaPolicy: ISLA;
   history: IHistoryEntry[];
   comments: IComment[];
   notes: INote[];
   activities: IActivity[];
-  similarTickets: { id: number; documentId: string; subject: string }[];
+  similarTickets: { id: number; documentId: string; Subject: string }[];
   createdAt: string;
   updatedAt: string;
 }

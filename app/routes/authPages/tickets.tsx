@@ -205,7 +205,7 @@ function EmptyDropdownCell() {
 
 function Toolbar({ total }: { total: number }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-gray-950">
+    <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 bg-gray-100 px-6 py-2.5 dark:border-gray-800 dark:bg-gray-900">
       {/* Sort */}
       <div className="flex items-center gap-1">
         <span className="text-xs text-gray-500">Sort By:</span>
@@ -372,7 +372,7 @@ function TicketsTable({ tickets }: { tickets: ITicket[] }) {
             <TH className="min-w-30">Contact</TH>
             <TH className="min-w-27.5">Priority</TH>
             <TH className="min-w-25">Status</TH>
-            <TH className="min-w-25">Group</TH>
+            <TH className="min-w-25">Department</TH>
             <TH className="min-w-32.5">Assign To</TH>
             <TH className="min-w-20">Due By</TH>
             <TH className="min-w-22.5">Created</TH>
@@ -412,7 +412,7 @@ function TicketsTable({ tickets }: { tickets: ITicket[] }) {
                       type="button"
                       className="text-primary text-left text-sm font-medium hover:underline"
                     >
-                      {ticket.subject}
+                      {ticket.Subject}
                     </button>
                   </div>
                 </TD>
@@ -422,7 +422,7 @@ function TicketsTable({ tickets }: { tickets: ITicket[] }) {
                       type="button"
                       className="text-primary text-sm hover:underline"
                     >
-                      {ticket.contact.firstName} {ticket.contact.lastName}
+                      {ticket.contact.first_name} {ticket.contact.last_name}
                     </button>
                   ) : (
                     <span className="text-gray-400">—</span>
@@ -440,12 +440,21 @@ function TicketsTable({ tickets }: { tickets: ITicket[] }) {
                   />
                 </TD>
                 <TD>
-                  <EmptyDropdownCell />
+                  {ticket.department ? (
+                    <button
+                      type="button"
+                      className="text-primary text-sm hover:underline"
+                    >
+                      {ticket.department.name}
+                    </button>
+                  ) : (
+                    <span className="text-gray-400">—</span>
+                  )}
                 </TD>
                 <TD>
                   {ticket.ownedBy ? (
                     <DropdownCell
-                      label={`${ticket.ownedBy.firstName ?? ""} ${ticket.ownedBy.lastName ?? ""}`.trim()}
+                      label={`${ticket.ownedBy.username ?? ""} ${ticket.ownedBy.lastName ?? ""}`.trim()}
                     />
                   ) : (
                     <EmptyDropdownCell />
@@ -517,17 +526,17 @@ export default function Tickets() {
   const [activeView, setActiveView] = useState<ViewKey>("unresolved");
 
   return (
-    <div className="flex h-full min-h-0 flex-1 overflow-hidden">
-      <ViewsSidebar
-        tickets={tickets}
-        activeView={activeView}
-        onViewChange={setActiveView}
-      />
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+      <Toolbar total={tickets.length} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Toolbar total={tickets.length} />
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <ViewsSidebar
+          tickets={tickets}
+          activeView={activeView}
+          onViewChange={setActiveView}
+        />
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {isLoading ? (
             <LoadingState />
           ) : error ? (
