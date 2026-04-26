@@ -7,11 +7,13 @@ import {
   CirclePlus,
   Info,
   Loader2,
+  Plus,
   Search,
   Settings2,
   SlidersHorizontal,
 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { TicketFilterPanel } from "~/components/tickets/TicketFilterPanel";
 import { TicketsTable } from "~/components/tickets/TicketsTable";
@@ -184,6 +186,14 @@ function Toolbar({
 
       {/* Right actions */}
       <div className="flex items-center gap-2">
+        <Link
+          to="/tickets/create"
+          className="bg-primary hover:bg-primary/90 inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-semibold text-white transition-colors"
+        >
+          <Plus className="size-3.5" />
+          New Ticket
+        </Link>
+
         <Button
           variant="outline"
           size="sm"
