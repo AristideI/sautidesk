@@ -37,6 +37,7 @@ export interface ITicket {
   comments: IComment[];
   notes: INote[];
   activities: IActivity[];
+  cc: "";
   similarTickets: { id: number; documentId: string; Subject: string }[];
   createdAt: string;
   updatedAt: string;

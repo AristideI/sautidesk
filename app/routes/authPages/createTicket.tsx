@@ -16,6 +16,7 @@ import {
   Table,
   Underline,
   Undo2,
+  X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -23,9 +24,11 @@ import { useNavigate } from "react-router";
 import { contactService } from "~/api/services/contact.service";
 import { departmentService } from "~/api/services/department.service";
 import { ticketService } from "~/api/services/ticket.service";
+import { usersService } from "~/api/services/users.service";
 import { Button } from "~/components/ui/button";
 import { useOrganisation } from "~/contexts/organisationContext";
 import { cn } from "~/helper/cn";
+import { RoleType } from "~/types/enums";
 import {
   TicketChannel,
   TicketPriority,
@@ -256,6 +259,136 @@ function ContactSearch({
   );
 }
 
+// ── Cc tag input ──────────────────────────────────────────────────────────────
+
+type OrgMember = { id: number; displayName: string; email: string };
+type CcItem = { id: number; label: string; email: string };
+
+function CcTagInput({
+  id,
+  members,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  members: OrgMember[];
+  value: CcItem[];
+  onChange: (v: CcItem[]) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const filtered = members
+    .filter((m) => {
+      if (value.some((v) => v.id === m.id)) return false;
+      const q = query.toLowerCase();
+      if (!q) return true;
+      return (
+        m.email.toLowerCase().includes(q) ||
+        m.displayName.toLowerCase().includes(q)
+      );
+    })
+    .slice(0, 10);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const addItem = (m: OrgMember) => {
+    onChange([...value, { id: m.id, label: m.displayName, email: m.email }]);
+    setQuery("");
+    setOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const initials = (name: string) =>
+    name
+      .split(" ")
+      .slice(0, 2)
+      .map((w) => w.charAt(0))
+      .join("")
+      .toUpperCase();
+
+  return (
+    <div ref={ref} className="relative">
+      <div
+        className={cn(
+          "flex min-h-9.5 flex-wrap items-center gap-1.5 rounded border border-gray-200 bg-white px-2.5 py-1.5 dark:border-gray-700 dark:bg-gray-900",
+          open && "border-primary ring-primary/30 ring-1",
+        )}
+      >
+        {value.map((item) => (
+          <span
+            key={item.id}
+            className="bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+          >
+            {item.label}
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => onChange(value.filter((v) => v.id !== item.id))}
+              disabled={disabled}
+              className="text-primary/60 hover:text-primary"
+              aria-label={`Remove ${item.label}`}
+            >
+              <X className="size-3" />
+            </button>
+          </span>
+        ))}
+        <input
+          ref={inputRef}
+          id={id}
+          type="text"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          placeholder={value.length === 0 ? "Type name or email…" : ""}
+          disabled={disabled}
+          className="min-w-32 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder:text-gray-500"
+        />
+      </div>
+
+      {open && filtered.length > 0 && (
+        <ul className="absolute top-full left-0 z-20 mt-1 max-h-48 w-full overflow-y-auto rounded border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+          {filtered.map((m) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => addItem(m)}
+                className="flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                <span className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+                  {initials(m.displayName)}
+                </span>
+                <span className="flex flex-col text-left">
+                  <span className="font-medium text-gray-900 dark:text-gray-100">
+                    {m.displayName}
+                  </span>
+                  <span className="text-xs text-gray-500">{m.email}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ── Description editor ────────────────────────────────────────────────────────
 
 const toolbarBtnCls =
@@ -364,6 +497,7 @@ export default function CreateTicket() {
 
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [orgMembers, setOrgMembers] = useState<OrgMember[]>([]);
 
   const [contact, setContact] = useState<ContactValue>(null);
   const [subject, setSubject] = useState("");
@@ -371,7 +505,12 @@ export default function CreateTicket() {
   const [ticketState, setTicketState] = useState<TicketState>(TicketState.OPEN);
   const [priority, setPriority] = useState<TicketPriority>(TicketPriority.LOW);
   const [departmentId, setDepartmentId] = useState("");
+  const [channel, setChannel] = useState<TicketChannel>(TicketChannel.EMAIL);
   const [type, setType] = useState("");
+  const [tags, setTags] = useState("");
+
+  const [showCc, setShowCc] = useState(false);
+  const [ccItems, setCcItems] = useState<CcItem[]>([]);
 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -381,11 +520,30 @@ export default function CreateTicket() {
     Promise.all([
       contactService.getContactsByOrganisation(organisation.documentId),
       departmentService.getDepartmentsByOrganisation(organisation.documentId),
-    ]).then(([c, d]) => {
+      Promise.all([
+        usersService.getUsersByRoleType(RoleType.AGENT),
+        usersService.getUsersByRoleType(RoleType.DEPARTMENT_MANAGER),
+        usersService.getUsersByRoleType(RoleType.ADMIN),
+      ]),
+    ]).then(([c, d, [agents, managers, admins]]) => {
       setContacts(c);
       setDepartments(d);
+      const all = [...agents, ...managers, ...admins].filter(
+        (u) => u.organisation?.id === organisation.id,
+      );
+      const unique = Array.from(new Map(all.map((u) => [u.id, u])).values());
+      setOrgMembers(
+        unique.map((u) => ({
+          id: u.id,
+          displayName:
+            u.firstName && u.lastName
+              ? `${u.firstName} ${u.lastName}`
+              : u.username,
+          email: u.email,
+        })),
+      );
     });
-  }, [organisation?.documentId]);
+  }, [organisation?.documentId, organisation?.id]);
 
   const handleSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault();
@@ -402,7 +560,7 @@ export default function CreateTicket() {
         subject: subject.trim(),
         description: description.trim(),
         priority,
-        channel: TicketChannel.EMAIL,
+        channel,
         type: (type as TicketType) || TicketType.OTHER,
         state: ticketState,
         contact: contact.id,
@@ -446,6 +604,15 @@ export default function CreateTicket() {
     label: d.name,
   }));
 
+  const channelOptions: SelectOption<TicketChannel>[] = [
+    { value: TicketChannel.EMAIL, label: "Email" },
+    { value: TicketChannel.SMS, label: "SMS" },
+    { value: TicketChannel.VOICE, label: "Voice" },
+    { value: TicketChannel.CHAT, label: "Chat" },
+    { value: TicketChannel.WEB, label: "Web" },
+    { value: TicketChannel.API, label: "API" },
+  ];
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-gray-50 dark:bg-gray-950">
       {/* Page header */}
@@ -469,7 +636,12 @@ export default function CreateTicket() {
                   <Button type="button" variant="outline" size="sm">
                     Add Contact
                   </Button>
-                  <Button type="button" variant="outline" size="sm">
+                  <Button
+                    type="button"
+                    variant={showCc ? "primary" : "outline"}
+                    size="sm"
+                    onClick={() => setShowCc((v) => !v)}
+                  >
                     Add Cc
                   </Button>
                   <Button type="button" variant="outline" size="sm">
@@ -505,6 +677,22 @@ export default function CreateTicket() {
                     disabled={saving}
                   />
                 </div>
+
+                {/* Cc */}
+                {showCc && (
+                  <div>
+                    <label htmlFor={`${formId}-cc`} className={labelCls}>
+                      Cc
+                    </label>
+                    <CcTagInput
+                      id={`${formId}-cc`}
+                      members={orgMembers}
+                      value={ccItems}
+                      onChange={setCcItems}
+                      disabled={saving}
+                    />
+                  </div>
+                )}
 
                 {/* Subject */}
                 <div>
@@ -610,6 +798,20 @@ export default function CreateTicket() {
                   />
                 </div>
 
+                {/* Channel */}
+                <div>
+                  <label htmlFor={`${formId}-channel`} className={labelCls}>
+                    Channel
+                  </label>
+                  <CustomSelect
+                    id={`${formId}-channel`}
+                    value={channel}
+                    onChange={setChannel}
+                    options={channelOptions}
+                    disabled={saving}
+                  />
+                </div>
+
                 {/* Type */}
                 <div>
                   <label htmlFor={`${formId}-type`} className={labelCls}>
@@ -625,34 +827,23 @@ export default function CreateTicket() {
                   />
                 </div>
 
-                {/* Category */}
+                {/* Tags */}
                 <div>
-                  <label htmlFor={`${formId}-category`} className={labelCls}>
-                    Category
+                  <label htmlFor={`${formId}-tags`} className={labelCls}>
+                    Tags
                   </label>
-                  <CustomSelect
-                    id={`${formId}-category`}
-                    value=""
-                    onChange={() => {}}
-                    options={[]}
-                    placeholder="—"
+                  <input
+                    id={`${formId}-tags`}
+                    type="text"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
                     disabled={saving}
+                    placeholder="e.g. billing, urgent, refund"
+                    className={inputCls}
                   />
-                </div>
-
-                {/* Sub Category */}
-                <div>
-                  <label htmlFor={`${formId}-subcategory`} className={labelCls}>
-                    Sub Category
-                  </label>
-                  <CustomSelect
-                    id={`${formId}-subcategory`}
-                    value=""
-                    onChange={() => {}}
-                    options={[]}
-                    placeholder="—"
-                    disabled={saving}
-                  />
+                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                    Tags should be separated by &ldquo;,&rdquo;
+                  </p>
                 </div>
               </div>
 
