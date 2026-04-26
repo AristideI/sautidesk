@@ -1,6 +1,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useId } from "react";
 
+import { activeFilterCount } from "~/helper/activeFilterCount";
 import { cn } from "~/helper/cn";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -17,10 +18,6 @@ export type TicketFilters = {
   priority: string;
   status: string;
 };
-
-export function activeFilterCount(f: TicketFilters): number {
-  return Object.values(f).filter(Boolean).length;
-}
 
 // ── Props ────────────────────────────────────────────────────────────────────
 

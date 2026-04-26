@@ -13,14 +13,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import {
-  TicketFilterPanel,
-  activeFilterCount,
-} from "~/components/tickets/TicketFilterPanel";
+import { TicketFilterPanel } from "~/components/tickets/TicketFilterPanel";
 import { TicketsTable } from "~/components/tickets/TicketsTable";
 import { Button } from "~/components/ui/button";
 import { DEFAULT_FILTERS } from "~/constants/defaultTicketFilters";
 import { useTickets } from "~/contexts/ticketContext";
+import { activeFilterCount } from "~/helper/activeFilterCount";
 import { cn } from "~/helper/cn";
 import { TicketState } from "~/types/ticket";
 
