@@ -1,6 +1,6 @@
 import type { IActivity } from "./activity";
 import type { IComment, Relationship } from "./comment";
-import type { BackendContact, Contact } from "./contact";
+import type { BackendContact } from "./contact";
 import type { User } from "./models/backendUser";
 import type { Department } from "./models/department";
 import type { INote } from "./note";

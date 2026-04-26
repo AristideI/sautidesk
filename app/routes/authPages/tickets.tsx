@@ -14,12 +14,12 @@ import {
 import { useState } from "react";
 
 import {
-  DEFAULT_FILTERS,
   TicketFilterPanel,
   activeFilterCount,
 } from "~/components/tickets/TicketFilterPanel";
 import { TicketsTable } from "~/components/tickets/TicketsTable";
 import { Button } from "~/components/ui/button";
+import { DEFAULT_FILTERS } from "~/constants/defaultTicketFilters";
 import { useTickets } from "~/contexts/ticketContext";
 import { cn } from "~/helper/cn";
 import { TicketState } from "~/types/ticket";

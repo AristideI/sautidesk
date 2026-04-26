@@ -18,19 +18,6 @@ export type TicketFilters = {
   status: string;
 };
 
-export const DEFAULT_FILTERS: TicketFilters = {
-  updatedBy: "",
-  closedBy: "",
-  notifiedAgents: "",
-  channel: "",
-  company: "",
-  contacts: "",
-  type: "",
-  assignedTo: "",
-  priority: "",
-  status: "",
-};
-
 export function activeFilterCount(f: TicketFilters): number {
   return Object.values(f).filter(Boolean).length;
 }
