@@ -20,6 +20,7 @@ export type CreateTicketInput = {
   contact: number;
   department: number;
   organisation: number;
+  sla?: string;
 };
 
 function unwrapList(data: unknown): ITicket[] {

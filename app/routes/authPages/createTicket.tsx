@@ -40,6 +40,7 @@ import {
 } from "~/constants/ticketConstants";
 import { useOrganisation } from "~/contexts/organisationContext";
 import { cn } from "~/helper/cn";
+import { useSla } from "~/hooks/useSla";
 import { RoleType } from "~/types/enums";
 import {
   TicketChannel,
@@ -65,6 +66,7 @@ type CreateTicketFormValues = {
   channel: TicketChannel;
   type: string;
   tags: string;
+  slaDocumentId: string;
 };
 
 function CcTagInput({
@@ -303,6 +305,9 @@ export default function CreateTicket() {
   const [orgMembers, setOrgMembers] = useState<OrgMember[]>([]);
   const [showCc, setShowCc] = useState(false);
   const [ccItems, setCcItems] = useState<CcItem[]>([]);
+  const [showSla, setShowSla] = useState(false);
+
+  const { slas } = useSla(organisation?.documentId ?? null);
 
   const {
     control,
@@ -321,6 +326,7 @@ export default function CreateTicket() {
       channel: TicketChannel.EMAIL,
       type: "",
       tags: "",
+      slaDocumentId: "",
     },
   });
 
@@ -370,6 +376,7 @@ export default function CreateTicket() {
         contact: data.contact!.id,
         department: data.departmentId ? Number(data.departmentId) : 0,
         organisation: organisation.id,
+        ...(data.slaDocumentId ? { sla: data.slaDocumentId } : {}),
       });
       void navigate("/tickets");
     } catch (err) {
@@ -383,6 +390,11 @@ export default function CreateTicket() {
   const departmentOptions: SelectOption<string>[] = departments.map((d) => ({
     value: String(d.id),
     label: d.name,
+  }));
+
+  const slaOptions: SelectOption<string>[] = slas.map((s) => ({
+    value: s.documentId,
+    label: s.name,
   }));
 
   return (
@@ -416,7 +428,12 @@ export default function CreateTicket() {
                   >
                     Add Cc
                   </Button>
-                  <Button type="button" variant="outline" size="sm">
+                  <Button
+                    type="button"
+                    variant={showSla ? "primary" : "outline"}
+                    size="sm"
+                    onClick={() => setShowSla((v) => !v)}
+                  >
                     Show SLA
                   </Button>
                   <Button type="button" variant="outline" size="sm">
@@ -474,6 +491,29 @@ export default function CreateTicket() {
                       value={ccItems}
                       onChange={setCcItems}
                       disabled={isSubmitting}
+                    />
+                  </div>
+                )}
+
+                {/* SLA */}
+                {showSla && (
+                  <div>
+                    <label htmlFor={`${formId}-sla`} className={labelCls}>
+                      SLA
+                    </label>
+                    <Controller
+                      name="slaDocumentId"
+                      control={control}
+                      render={({ field }) => (
+                        <CustomSelect
+                          id={`${formId}-sla`}
+                          value={field.value}
+                          onChange={field.onChange}
+                          options={slaOptions}
+                          placeholder="— Select SLA —"
+                          disabled={isSubmitting}
+                        />
+                      )}
                     />
                   </div>
                 )}
