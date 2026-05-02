@@ -7,6 +7,8 @@ import { Button } from "~/components/ui/button";
 import { useOrganisation } from "~/contexts/organisationContext";
 import { cn } from "~/helper/cn";
 
+import type { Contact } from "~/types/contact";
+
 const inputClass =
   "focus:border-primary focus:ring-primary w-full rounded-md border border-gray-200 bg-white py-2 px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-1 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500";
 
@@ -14,7 +16,7 @@ const labelClass = "text-xs font-medium text-gray-600 dark:text-gray-400";
 
 type AddContactPanelProps = {
   onClose: () => void;
-  onCreated?: () => void;
+  onCreated?: (contact: Contact) => void;
 };
 
 export function AddContactPanel({ onClose, onCreated }: AddContactPanelProps) {
@@ -65,14 +67,14 @@ export function AddContactPanel({ onClose, onCreated }: AddContactPanelProps) {
 
     setSaving(true);
     try {
-      await contactService.createContact({
+      const created = await contactService.createContact({
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         email: email.trim(),
         phone: phone.trim(),
         organisation: orgEntityId,
       });
-      onCreated?.();
+      onCreated?.(created);
       onClose();
     } catch (err) {
       setFormError(

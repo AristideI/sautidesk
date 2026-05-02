@@ -11,16 +11,17 @@ import type {
 } from "~/types/ticket";
 
 export type CreateTicketInput = {
-  subject: string;
+  Subject: string;
   description: string;
   priority: TicketPriority;
   channel: TicketChannel;
   type: TicketType;
   state?: TicketState;
-  contact: number;
-  department: number;
-  organisation: number;
+  contact: string;
+  department?: string;
+  organisation: string;
   sla?: string;
+  tags?: string;
 };
 
 function unwrapList(data: unknown): ITicket[] {

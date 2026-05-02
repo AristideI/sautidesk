@@ -4,7 +4,11 @@ import { inputCls } from "~/constants/ticketConstants";
 
 import type { Contact } from "~/types/contact";
 
-export type ContactValue = { id: number; label: string } | null;
+export type ContactValue = {
+  id: number;
+  documentId: string;
+  label: string;
+} | null;
 
 export function ContactSearch({
   id,
@@ -68,7 +72,7 @@ export function ContactSearch({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   const label = `${c.firstName} ${c.lastName}`;
-                  onChange({ id: c.id, label });
+                  onChange({ id: c.id, documentId: c.documentId, label });
                   setQuery(label);
                   setOpen(false);
                 }}

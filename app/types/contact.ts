@@ -1,5 +1,6 @@
 export interface BackendContact {
   id: number;
+  documentId: string;
   first_name: string;
   last_name: string;
   email: string;
@@ -9,6 +10,7 @@ export interface BackendContact {
 
 export class Contact {
   id: number;
+  documentId: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -17,6 +19,7 @@ export class Contact {
 
   constructor(backendContact: BackendContact) {
     this.id = backendContact.id;
+    this.documentId = backendContact.documentId;
     this.firstName = backendContact.first_name;
     this.lastName = backendContact.last_name;
     this.email = backendContact.email;

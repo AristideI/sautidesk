@@ -24,6 +24,7 @@ import { contactService } from "~/api/services/contact.service";
 import { departmentService } from "~/api/services/department.service";
 import { ticketService } from "~/api/services/ticket.service";
 import { usersService } from "~/api/services/users.service";
+import { AddContactPanel } from "~/components/contacts/AddContactPanel";
 import {
   ContactSearch,
   type ContactValue,
@@ -306,6 +307,7 @@ export default function CreateTicket() {
   const [showCc, setShowCc] = useState(false);
   const [ccItems, setCcItems] = useState<CcItem[]>([]);
   const [showSla, setShowSla] = useState(false);
+  const [showAddContact, setShowAddContact] = useState(false);
 
   const { slas } = useSla(organisation?.documentId ?? null);
 
@@ -314,6 +316,7 @@ export default function CreateTicket() {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { isSubmitting, errors },
   } = useForm<CreateTicketFormValues>({
     defaultValues: {
@@ -366,17 +369,24 @@ export default function CreateTicket() {
       return;
     }
     try {
+      const selectedDepartment = departments.find(
+        (d) => String(d.id) === data.departmentId,
+      );
+
       await ticketService.createTicket({
-        subject: data.subject.trim(),
+        Subject: data.subject.trim(),
         description: data.description.trim(),
         priority: data.priority,
         channel: data.channel,
         type: (data.type as TicketType) || TicketType.OTHER,
         state: data.ticketState,
-        contact: data.contact!.id,
-        department: data.departmentId ? Number(data.departmentId) : 0,
-        organisation: organisation.id,
+        contact: data.contact!.documentId,
+        ...(selectedDepartment?.documentId
+          ? { department: selectedDepartment.documentId }
+          : {}),
+        organisation: organisation.documentId,
         ...(data.slaDocumentId ? { sla: data.slaDocumentId } : {}),
+        ...(data.tags.trim() ? { tags: data.tags.trim() } : {}),
       });
       void navigate("/tickets");
     } catch (err) {
@@ -417,7 +427,12 @@ export default function CreateTicket() {
                   Create Ticket
                 </h2>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" size="sm">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddContact(true)}
+                  >
                     Add Contact
                   </Button>
                   <Button
@@ -740,6 +755,24 @@ export default function CreateTicket() {
           </form>
         </div>
       </div>
+
+      {showAddContact && (
+        <AddContactPanel
+          onClose={() => setShowAddContact(false)}
+          onCreated={(contact) => {
+            setContacts((prev) => [...prev, contact]);
+            setValue(
+              "contact",
+              {
+                id: contact.id,
+                documentId: contact.documentId,
+                label: `${contact.firstName} ${contact.lastName}`,
+              },
+              { shouldValidate: true },
+            );
+          }}
+        />
+      )}
     </div>
   );
 }
