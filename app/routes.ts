@@ -13,6 +13,7 @@ export default [
     route("/dashboard", "./routes/authPages/dashboard.tsx"),
     route("/tickets", "./routes/authPages/tickets.tsx"),
     route("/tickets/create", "./routes/authPages/createTicket.tsx"),
+    route("/tickets/:docId", "./routes/authPages/viewTicket.tsx"),
     layout(
       "./components/layouts/teamsLayout.tsx",
       prefix("teams", [

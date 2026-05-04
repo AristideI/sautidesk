@@ -10,6 +10,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { cn } from "~/helper/cn";
 import { TicketChannel, TicketPriority } from "~/types/ticket";
@@ -207,12 +208,12 @@ export function TicketsTable({ tickets }: { tickets: ITicket[] }) {
                     <span className="shrink-0 pt-0.5 font-mono text-xs text-gray-400">
                       #{num}
                     </span>
-                    <button
-                      type="button"
+                    <Link
+                      to={`/tickets/${ticket.documentId}`}
                       className="text-primary text-left text-sm font-medium hover:underline"
                     >
                       {ticket.Subject}
-                    </button>
+                    </Link>
                   </div>
                 </TD>
                 <TD>

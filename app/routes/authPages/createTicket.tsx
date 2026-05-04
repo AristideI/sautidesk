@@ -385,8 +385,11 @@ export default function CreateTicket() {
           ? { department: selectedDepartment.documentId }
           : {}),
         organisation: organisation.documentId,
-        ...(data.slaDocumentId ? { sla: data.slaDocumentId } : {}),
+        ...(data.slaDocumentId ? { slaPolicy: data.slaDocumentId } : {}),
         ...(data.tags.trim() ? { tags: data.tags.trim() } : {}),
+        ...(ccItems.length > 0
+          ? { cc: ccItems.map((item) => item.email).join(",") }
+          : {}),
       });
       void navigate("/tickets");
     } catch (err) {

@@ -20,8 +20,9 @@ export type CreateTicketInput = {
   contact: string;
   department?: string;
   organisation: string;
-  sla?: string;
+  slaPolicy?: string;
   tags?: string;
+  cc?: string;
 };
 
 function unwrapList(data: unknown): ITicket[] {
@@ -56,6 +57,34 @@ export const ticketService = {
     });
 
     return unwrapList(response.data);
+  },
+
+  async getTicketByDocumentId(docId: string): Promise<ITicket> {
+    const response = await strapi.get<unknown>(`/tickets/${docId}`, {
+      params: { populate: "*" },
+    });
+    return unwrapOne(response.data);
+  },
+
+  async updateTicket(
+    docId: string,
+    input: Partial<CreateTicketInput>,
+  ): Promise<ITicket> {
+    try {
+      const response = await strapi.put<unknown>(
+        `/tickets/${docId}`,
+        { data: input },
+        { params: { populate: "*" } },
+      );
+      return unwrapOne(response.data);
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.data) {
+        const d = err.response.data as { error?: { message?: string } };
+        const msg = d.error?.message;
+        if (msg) throw new Error(msg);
+      }
+      throw err;
+    }
   },
 
   async createTicket(input: CreateTicketInput): Promise<ITicket> {
