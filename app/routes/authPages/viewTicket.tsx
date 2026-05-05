@@ -1,19 +1,25 @@
 import {
   AlertCircle,
   Calendar,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Edit2,
   Forward,
+  Hash,
   Loader2,
   Mail,
   MessageSquare,
   MoreHorizontal,
   Pencil,
   PlusCircle,
+  RefreshCw,
   Reply,
   Share2,
+  Tag,
   UserPlus,
   Users,
+  XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -26,6 +32,18 @@ import { TicketPriority, TicketState } from "~/types/ticket";
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleString("en-US", {
+    month: "2-digit",
+    day: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatDateOpt(dateStr: string | Date | null | undefined) {
+  if (!dateStr) return "—";
   return new Date(dateStr).toLocaleString("en-US", {
     month: "2-digit",
     day: "2-digit",
@@ -170,6 +188,26 @@ function SelectField({
   );
 }
 
+function InfoRow({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-1.5 text-xs">
+      {icon && <span className="mt-0.5 shrink-0 text-gray-400">{icon}</span>}
+      <span className="shrink-0 font-medium text-gray-500 dark:text-gray-400">
+        {label}:
+      </span>
+      <span className="text-gray-700 dark:text-gray-300">{children}</span>
+    </div>
+  );
+}
+
 // ── Loading / Error ──────────────────────────────────────────────────────────
 
 function LoadingState() {
@@ -281,7 +319,82 @@ export default function ViewTicket() {
         <ConversationTabs active={activeTab} onChange={setActiveTab} />
 
         {/* Tab body */}
-        <div className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-gray-950" />
+        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-5 py-4 dark:bg-gray-950">
+          {activeTab === "conversations" && (
+            <div className="flex flex-col gap-4">
+              {ticket.comments.length === 0 && ticket.notes.length === 0 ? (
+                <p className="text-sm text-gray-400">No conversations yet.</p>
+              ) : null}
+              {ticket.comments.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded border border-gray-200 p-3 text-sm dark:border-gray-800"
+                >
+                  <p className="text-gray-700 dark:text-gray-300">
+                    {c.content}
+                  </p>
+                </div>
+              ))}
+              {ticket.notes.map((n) => (
+                <div
+                  key={n.id}
+                  className="rounded border border-yellow-100 bg-yellow-50 p-3 text-sm dark:border-yellow-900 dark:bg-yellow-950"
+                >
+                  <p className="text-gray-700 dark:text-gray-300">
+                    {n.content}
+                  </p>
+                </div>
+              ))}
+              {ticket.recording && (
+                <div className="rounded border border-gray-200 p-3 dark:border-gray-800">
+                  <p className="mb-2 text-xs font-medium text-gray-500">
+                    Recording
+                  </p>
+                  <audio controls src={ticket.recording.url} className="w-full">
+                    <track kind="captions" />
+                  </audio>
+                </div>
+              )}
+              {ticket.transcription && (
+                <div className="rounded border border-gray-200 p-3 dark:border-gray-800">
+                  <p className="mb-1 text-xs font-medium text-gray-500">
+                    Transcription
+                  </p>
+                  <p className="text-sm whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                    {ticket.transcription}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          {activeTab === "activities" && (
+            <div className="flex flex-col gap-2">
+              {ticket.activities.length === 0 ? (
+                <p className="text-sm text-gray-400">No activities yet.</p>
+              ) : (
+                ticket.activities.map((a) => (
+                  <div key={a.id} className="flex items-start gap-2 text-sm">
+                    <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-blue-400" />
+                    <span className="text-gray-700 dark:text-gray-300">
+                      {a.content}
+                    </span>
+                    {a.createdAt && (
+                      <span className="ml-auto shrink-0 text-xs text-gray-400">
+                        {formatDate(a.createdAt)}
+                      </span>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+          {activeTab === "approvals" && (
+            <p className="text-sm text-gray-400">No approvals.</p>
+          )}
+          {activeTab === "assets" && (
+            <p className="text-sm text-gray-400">No assets linked.</p>
+          )}
+        </div>
 
         {/* Reply composer */}
         <div className="shrink-0 border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
@@ -377,7 +490,16 @@ export default function ViewTicket() {
             </div>
           </div>
 
-          <SelectField label="Group" value="--" options={["--"]} />
+          <SelectField
+            label="Department"
+            value={ticket.department?.name ?? "--"}
+            options={[ticket.department?.name ?? "--"]}
+          />
+          <SelectField
+            label="Organisation"
+            value={ticket.organisation?.name ?? "--"}
+            options={[ticket.organisation?.name ?? "--"]}
+          />
           <SelectField
             label="Assign To"
             value={ticket.ownedBy ? `${ticket.ownedBy.username}` : "--"}
@@ -388,8 +510,105 @@ export default function ViewTicket() {
             value={ticket.type ?? "--"}
             options={[ticket.type ?? "--"]}
           />
-          <SelectField label="Category" value="--" options={["--"]} />
-          <SelectField label="Sub Category" value="--" options={["--"]} />
+          <SelectField
+            label="Channel"
+            value={ticket.channel}
+            options={[ticket.channel]}
+          />
+
+          {/* Tags */}
+          {ticket.tags && (
+            <div className="flex flex-col gap-1">
+              <span className="flex items-center gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
+                <Tag className="size-3" /> Tags
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {ticket.tags
+                  .split(",")
+                  .map((t) => t.trim().replace(/^"|"$/g, ""))
+                  .filter(Boolean)
+                  .map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* CC */}
+          {ticket.cc && (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                CC
+              </span>
+              <span className="text-xs break-all text-gray-700 dark:text-gray-300">
+                {ticket.cc}
+              </span>
+            </div>
+          )}
+
+          {/* SLA dates */}
+          <div className="flex flex-col gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+            <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+              SLA Dates
+            </span>
+            <InfoRow
+              icon={<Clock className="size-3" />}
+              label="First Response Due"
+            >
+              {formatDateOpt(ticket.slaFirstResponseDueAt)}
+            </InfoRow>
+            <InfoRow icon={<Clock className="size-3" />} label="Resolution Due">
+              {formatDateOpt(ticket.slaResolutionDueAt)}
+            </InfoRow>
+            <InfoRow
+              icon={<CheckCircle2 className="size-3 text-green-500" />}
+              label="First Response Met"
+            >
+              {formatDateOpt(ticket.slaFirstResponseMetAt)}
+            </InfoRow>
+            <InfoRow
+              icon={<CheckCircle2 className="size-3 text-green-500" />}
+              label="SLA Resolved At"
+            >
+              {formatDateOpt(ticket.slaResolvedAt)}
+            </InfoRow>
+          </div>
+
+          {/* Resolution / Close */}
+          <div className="flex flex-col gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+            <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+              Resolution
+            </span>
+            <InfoRow
+              icon={<CheckCircle2 className="size-3 text-blue-500" />}
+              label="Resolved At"
+            >
+              {formatDateOpt(ticket.resolvedAt)}
+            </InfoRow>
+            <InfoRow
+              icon={<XCircle className="size-3 text-gray-400" />}
+              label="Closed At"
+            >
+              {formatDateOpt(ticket.closedAt)}
+            </InfoRow>
+            <InfoRow
+              icon={<RefreshCw className="size-3" />}
+              label="Reopened Count"
+            >
+              {ticket.reopenedCount ?? 0}
+            </InfoRow>
+            <InfoRow icon={<Hash className="size-3" />} label="Resolved By">
+              {ticket.resolvedBy?.username ?? "—"}
+            </InfoRow>
+            <InfoRow icon={<Hash className="size-3" />} label="Closed By">
+              {ticket.closedBy?.username ?? "—"}
+            </InfoRow>
+          </div>
         </div>
 
         <div className="mt-auto border-t border-gray-200 p-4 dark:border-gray-800">
@@ -422,36 +641,44 @@ export default function ViewTicket() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="text-left text-xs text-blue-500 hover:underline"
-          >
-            + Additional contact details
-          </button>
-
           <div className="flex flex-col gap-2 text-xs text-gray-600 dark:text-gray-400">
-            <div className="flex gap-2">
-              <span className="shrink-0 font-medium">Secondary Email:</span>
-              <span>—</span>
-            </div>
-            <div className="flex gap-2">
-              <span className="shrink-0 font-medium">Title:</span>
-              <span>—</span>
-            </div>
             <div className="flex gap-2">
               <span className="shrink-0 font-medium">Work Phone:</span>
               <span>{ticket.contact?.phone ?? "—"}</span>
             </div>
             <div className="flex gap-2">
-              <span className="shrink-0 font-medium">Mobile Phone:</span>
-              <span>—</span>
+              <span className="shrink-0 font-medium">Company:</span>
+              <span>
+                {ticket.contact?.organisation?.name ??
+                  ticket.organisation?.name ??
+                  "—"}
+              </span>
             </div>
             <div className="flex gap-2">
-              <span className="shrink-0 font-medium">Company:</span>
-              <span>{ticket.contact?.organisation?.name ?? "—"}</span>
+              <span className="shrink-0 font-medium">Department:</span>
+              <span>{ticket.department?.name ?? "—"}</span>
             </div>
           </div>
         </div>
+
+        {/* Similar Tickets */}
+        {ticket.similarTickets && ticket.similarTickets.length > 0 && (
+          <div className="border-t border-gray-200 px-4 py-3 dark:border-gray-800">
+            <span className="mb-2 block text-xs font-semibold tracking-wide text-gray-500 uppercase">
+              Similar Tickets
+            </span>
+            <div className="flex flex-col gap-1">
+              {ticket.similarTickets.map((st) => (
+                <p
+                  key={st.documentId}
+                  className="cursor-pointer truncate text-xs text-blue-500 hover:underline"
+                >
+                  {st.Subject}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
 
         <button
           type="button"

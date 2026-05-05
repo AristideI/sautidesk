@@ -23,6 +23,7 @@ export type CreateTicketInput = {
   slaPolicy?: string;
   tags?: string;
   cc?: string;
+  ownedBy?: number;
 };
 
 function unwrapList(data: unknown): ITicket[] {

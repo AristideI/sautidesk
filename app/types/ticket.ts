@@ -12,7 +12,7 @@ export interface ITicket {
   documentId: string;
   Subject: string;
   description: string;
-  transcript: string | null;
+  transcription: string | null;
   state: TicketState;
   priority: TicketPriority;
   channel: TicketChannel;
@@ -29,7 +29,7 @@ export interface ITicket {
   type: TicketType;
   reopenedCount: number;
   recording: { url: string } | null;
-  organisation: Relationship;
+  organisation: Relationship & { name?: string };
   contact: BackendContact | null;
   department: Department;
   slaPolicy: ISLA;
@@ -37,7 +37,7 @@ export interface ITicket {
   comments: IComment[];
   notes: INote[];
   activities: IActivity[];
-  cc: "";
+  cc: string;
   similarTickets: { id: number; documentId: string; Subject: string }[];
   createdAt: string;
   updatedAt: string;

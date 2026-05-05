@@ -64,6 +64,7 @@ type CreateTicketFormValues = {
   ticketState: TicketState;
   priority: TicketPriority;
   departmentId: string;
+  assignedToId: string;
   channel: TicketChannel;
   type: string;
   tags: string;
@@ -326,6 +327,7 @@ export default function CreateTicket() {
       ticketState: TicketState.OPEN,
       priority: TicketPriority.LOW,
       departmentId: "",
+      assignedToId: "",
       channel: TicketChannel.EMAIL,
       type: "",
       tags: "",
@@ -347,7 +349,9 @@ export default function CreateTicket() {
       setContacts(c);
       setDepartments(d);
       const all = [...agents, ...managers, ...admins].filter(
-        (u) => u.organisation?.id === organisation.id,
+        (u) =>
+          u.organisation?.id == organisation.id ||
+          u.organisation?.documentId === organisation.documentId,
       );
       const unique = Array.from(new Map(all.map((u) => [u.id, u])).values());
       setOrgMembers(
@@ -387,6 +391,7 @@ export default function CreateTicket() {
         organisation: organisation.documentId,
         ...(data.slaDocumentId ? { slaPolicy: data.slaDocumentId } : {}),
         ...(data.tags.trim() ? { tags: data.tags.trim() } : {}),
+        ...(data.assignedToId ? { ownedBy: Number(data.assignedToId) } : {}),
         ...(ccItems.length > 0
           ? { cc: ccItems.map((item) => item.email).join(",") }
           : {}),
@@ -408,6 +413,11 @@ export default function CreateTicket() {
   const slaOptions: SelectOption<string>[] = slas.map((s) => ({
     value: s.documentId,
     label: s.name,
+  }));
+
+  const assignOptions: SelectOption<string>[] = orgMembers.map((m) => ({
+    value: String(m.id),
+    label: m.displayName,
   }));
 
   return (
@@ -670,13 +680,19 @@ export default function CreateTicket() {
                   <label htmlFor={`${formId}-assign`} className={labelCls}>
                     Assign To
                   </label>
-                  <CustomSelect
-                    id={`${formId}-assign`}
-                    value=""
-                    onChange={() => {}}
-                    options={[]}
-                    placeholder="—"
-                    disabled={isSubmitting}
+                  <Controller
+                    name="assignedToId"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomSelect
+                        id={`${formId}-assign`}
+                        value={field.value}
+                        onChange={field.onChange}
+                        options={assignOptions}
+                        placeholder="—"
+                        disabled={isSubmitting}
+                      />
+                    )}
                   />
                 </div>
 
