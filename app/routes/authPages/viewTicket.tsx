@@ -21,11 +21,16 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router";
 
+import CustomSelect, {
+  type SelectOption,
+} from "~/components/tickets/customSelect";
 import { Button } from "~/components/ui/button";
+import { useOrganisation } from "~/contexts/organisationContext";
 import { cn } from "~/helper/cn";
+import { useSla } from "~/hooks/useSla";
 import { useTicketData } from "~/hooks/useTicketData";
 import { TicketPriority, TicketState } from "~/types/ticket";
 
@@ -61,8 +66,20 @@ const PRIORITY_DOT: Record<TicketPriority, string> = {
   [TicketPriority.URGENT]: "bg-red-600",
 };
 
-const STATE_OPTIONS = Object.values(TicketState);
-const PRIORITY_OPTIONS = Object.values(TicketPriority);
+const STATE_OPTIONS: SelectOption<string>[] = Object.values(TicketState).map(
+  (s) => ({
+    value: s,
+    label: s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " "),
+  }),
+);
+
+const PRIORITY_SELECT_OPTIONS: SelectOption<string>[] = Object.values(
+  TicketPriority,
+).map((p) => ({
+  value: p,
+  label: p.charAt(0).toUpperCase() + p.slice(1),
+  dot: PRIORITY_DOT[p],
+}));
 
 // ── Sub-components ───────────────────────────────────────────────────────────
 
@@ -158,32 +175,33 @@ function SelectField({
   label,
   value,
   options,
+  placeholder,
   required,
 }: {
   label: string;
   value: string;
-  options: string[];
+  options: SelectOption<string>[];
+  placeholder?: string;
   required?: boolean;
 }) {
+  const id = React.useId();
+  const [current, setCurrent] = useState(value);
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-gray-600 dark:text-gray-400">
+      <label
+        htmlFor={id}
+        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+      >
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </label>
-      <div className="relative">
-        <select
-          defaultValue={value}
-          className="w-full appearance-none rounded border border-gray-200 bg-white py-1.5 pr-7 pl-2.5 text-sm text-gray-800 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-        >
-          {options.map((o) => (
-            <option key={o} value={o}>
-              {o.charAt(0).toUpperCase() + o.slice(1).replace(/_/g, " ")}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-gray-400" />
-      </div>
+      <CustomSelect
+        id={id}
+        value={current}
+        onChange={setCurrent}
+        options={options}
+        placeholder={placeholder}
+      />
     </div>
   );
 }
@@ -244,7 +262,37 @@ function ErrorState({
 export default function ViewTicket() {
   const { docId } = useParams<{ docId: string }>();
   const { ticket, loading, error, refetch } = useTicketData(docId ?? null);
+  const { organisation } = useOrganisation();
+  const { slas } = useSla(organisation?.documentId ?? null);
   const [activeTab, setActiveTab] = useState<TabKey>("conversations");
+  const [ticketPropWidth, setTicketPropWidth] = useState(288);
+  const [contactWidth, setContactWidth] = useState(256);
+
+  function makeResizeHandler(
+    currentWidth: number,
+    setter: (w: number) => void,
+  ) {
+    return (e: React.MouseEvent) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = currentWidth;
+      const onMouseMove = (ev: MouseEvent) => {
+        setter(
+          Math.max(200, Math.min(600, startWidth + (startX - ev.clientX))),
+        );
+      };
+      const onMouseUp = () => {
+        document.removeEventListener("mousemove", onMouseMove);
+        document.removeEventListener("mouseup", onMouseUp);
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+      };
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    };
+  }
 
   if (loading) return <LoadingState />;
   if (error)
@@ -257,6 +305,11 @@ export default function ViewTicket() {
 
   const contactInitial =
     ticket.contact?.first_name?.charAt(0).toUpperCase() ?? "?";
+
+  const slaOptions: SelectOption<string>[] = slas.map((s) => ({
+    value: s.documentId,
+    label: s.name,
+  }));
 
   const slaLabel = ticket.slaPolicy?.name ?? "No SLA Policy";
   const dueDateLabel = ticket.slaResolutionDueAt
@@ -437,7 +490,16 @@ export default function ViewTicket() {
       </div>
 
       {/* ── Ticket Properties sidebar ── */}
-      <div className="flex w-72 shrink-0 flex-col border-l border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+      <div
+        className="w-1 shrink-0 cursor-col-resize bg-gray-200 transition-colors hover:bg-blue-400 dark:bg-gray-800 dark:hover:bg-blue-500"
+        onMouseDown={makeResizeHandler(ticketPropWidth, setTicketPropWidth)}
+        role="none"
+        tabIndex={-1}
+      />
+      <div
+        style={{ width: ticketPropWidth }}
+        className="flex shrink-0 flex-col bg-white dark:bg-gray-950"
+      >
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
             Ticket Properties
@@ -450,8 +512,9 @@ export default function ViewTicket() {
         <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4">
           <SelectField
             label="SLA"
-            value={slaLabel}
-            options={[slaLabel]}
+            value={ticket.slaPolicy?.documentId ?? ""}
+            options={slaOptions}
+            placeholder={slaLabel}
             required
           />
           <SelectField
@@ -460,60 +523,53 @@ export default function ViewTicket() {
             options={STATE_OPTIONS}
             required
           />
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="priority"
-              className="text-xs font-medium text-gray-600 dark:text-gray-400"
-            >
-              Priority <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <select
-                id="priority"
-                defaultValue={ticket.priority}
-                className="w-full appearance-none rounded border border-gray-200 bg-white py-1.5 pr-7 pl-2.5 text-sm text-gray-800 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-              >
-                {PRIORITY_OPTIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </option>
-                ))}
-              </select>
-              <span
-                className={cn(
-                  "pointer-events-none absolute top-1/2 left-2.5 size-2.5 -translate-y-1/2 rounded-full",
-                  PRIORITY_DOT[ticket.priority as TicketPriority] ??
-                    "bg-gray-400",
-                )}
-              />
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-gray-400" />
-            </div>
-          </div>
-
+          <SelectField
+            label="Priority"
+            value={ticket.priority}
+            options={PRIORITY_SELECT_OPTIONS}
+            required
+          />
           <SelectField
             label="Department"
             value={ticket.department?.name ?? "--"}
-            options={[ticket.department?.name ?? "--"]}
+            options={[
+              {
+                value: ticket.department?.name ?? "--",
+                label: ticket.department?.name ?? "--",
+              },
+            ]}
           />
           <SelectField
             label="Organisation"
             value={ticket.organisation?.name ?? "--"}
-            options={[ticket.organisation?.name ?? "--"]}
+            options={[
+              {
+                value: ticket.organisation?.name ?? "--",
+                label: ticket.organisation?.name ?? "--",
+              },
+            ]}
           />
           <SelectField
             label="Assign To"
-            value={ticket.ownedBy ? `${ticket.ownedBy.username}` : "--"}
-            options={[ticket.ownedBy ? ticket.ownedBy.username : "--"]}
+            value={ticket.ownedBy?.username ?? "--"}
+            options={[
+              {
+                value: ticket.ownedBy?.username ?? "--",
+                label: ticket.ownedBy?.username ?? "--",
+              },
+            ]}
           />
           <SelectField
             label="Type"
             value={ticket.type ?? "--"}
-            options={[ticket.type ?? "--"]}
+            options={[
+              { value: ticket.type ?? "--", label: ticket.type ?? "--" },
+            ]}
           />
           <SelectField
             label="Channel"
             value={ticket.channel}
-            options={[ticket.channel]}
+            options={[{ value: ticket.channel, label: ticket.channel }]}
           />
 
           {/* Tags */}
@@ -619,7 +675,16 @@ export default function ViewTicket() {
       </div>
 
       {/* ── Contact Details sidebar ── */}
-      <div className="flex w-64 shrink-0 flex-col border-l border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+      <div
+        className="w-1 shrink-0 cursor-col-resize bg-gray-200 transition-colors hover:bg-blue-400 dark:bg-gray-800 dark:hover:bg-blue-500"
+        onMouseDown={makeResizeHandler(contactWidth, setContactWidth)}
+        role="none"
+        tabIndex={-1}
+      />
+      <div
+        style={{ width: contactWidth }}
+        className="flex shrink-0 flex-col bg-white dark:bg-gray-950"
+      >
         <button
           type="button"
           className="flex items-center gap-2 border-b border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-800 dark:border-gray-800 dark:text-gray-100"
