@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpenText,
   BotMessageSquare,
+  Building2,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
@@ -19,6 +20,7 @@ import {
   Plus,
   Settings,
   Ticket,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -366,6 +368,69 @@ function UserMenu({
   );
 }
 
+function NewMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return;
+    function onMouseDown(e: MouseEvent) {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const items: { label: string; icon: LucideIcon; to: string }[] = [
+    { label: "New Ticket", icon: Ticket, to: "/tickets/new" },
+    { label: "New Contact", icon: Contact, to: "/contacts/new" },
+    { label: "New Agent", icon: UserPlus, to: "/teams/new-agent" },
+    { label: "New Department", icon: Building2, to: "/teams/new-department" },
+  ];
+
+  return (
+    <div ref={ref} className="relative">
+      <Button
+        variant="secondary"
+        leftIcon={<Plus className="h-3.5 w-3.5" />}
+        onClick={() => setOpen((v) => !v)}
+      >
+        New
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-full left-0 z-50 mt-2 w-52 rounded-lg border border-gray-200 bg-white py-1.5 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+        >
+          {items.map(({ label, icon: Icon, to }) => (
+            <button
+              key={to}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                navigate(to);
+              }}
+              className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+            >
+              <Icon className="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AuthLayout() {
   const hydrated = useHydrated();
   const { isAuthenticated, user, logout } = useAuth();
@@ -435,12 +500,7 @@ export default function AuthLayout() {
 
             <div className="flex items-center gap-2">
               <TrialPill />
-              <Button
-                variant="secondary"
-                leftIcon={<Plus className="h-3.5 w-3.5" />}
-              >
-                New
-              </Button>
+              <NewMenu />
               <Button variant="secondary">Get Started</Button>
               <Button variant="secondary">Request Demo</Button>
               <Button variant="primary">Explore My Plan</Button>
