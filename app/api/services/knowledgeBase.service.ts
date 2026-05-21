@@ -15,6 +15,16 @@ function unwrapList(data: unknown): IKnowledgeBase[] {
   return [];
 }
 
+function unwrapOne(data: unknown): IKnowledgeBase | null {
+  if (data && typeof data === "object" && "data" in data) {
+    return (data as { data: IKnowledgeBase }).data ?? null;
+  }
+  if (data && typeof data === "object" && "id" in data) {
+    return data as IKnowledgeBase;
+  }
+  return null;
+}
+
 export const knowledgeBaseService = {
   async getKnowledgeBase(organisationId: string): Promise<IKnowledgeBase[]> {
     const response = await strapi.get<unknown>("/knowledge-bases", {
@@ -25,5 +35,13 @@ export const knowledgeBaseService = {
     });
 
     return unwrapList(response.data);
+  },
+
+  async getOne(documentId: string): Promise<IKnowledgeBase | null> {
+    const response = await strapi.get<unknown>(
+      `/knowledge-bases/${documentId}`,
+      { params: { populate: "*" } },
+    );
+    return unwrapOne(response.data);
   },
 };

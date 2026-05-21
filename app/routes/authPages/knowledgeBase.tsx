@@ -11,8 +11,10 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/iconButton";
 import { useOrganisation } from "~/contexts/organisationContext";
 import { cn } from "~/helper/cn";
 import { useKnowledgeBase } from "~/hooks/useKnowledgeBase";
@@ -90,10 +92,18 @@ function ArticleRow({ article }: { article: IKnowledgeBase }) {
   });
 
   return (
-    <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900/50">
-      <FileText className="size-4 shrink-0 text-gray-400" aria-hidden />
+    <div className="flex items-center gap-4 border-b border-gray-100 px-5 py-3.5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900/50">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+        <FileText
+          className="size-4 text-gray-500 dark:text-gray-400"
+          aria-hidden
+        />
+      </div>
 
-      <div className="min-w-0 flex-1">
+      <Link
+        to={`/knowledge-base/${article.documentId}`}
+        className="min-w-0 flex-1"
+      >
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
             {article.title}
@@ -105,22 +115,21 @@ function ArticleRow({ article }: { article: IKnowledgeBase }) {
           )}
         </div>
         <p className="text-xs text-blue-500">Last Updated: {updatedAt}</p>
-      </div>
+      </Link>
 
-      <div className="flex shrink-0 items-center gap-3">
-        <span className="flex items-center gap-1 text-xs text-gray-500">
-          0 <ThumbsUp className="size-3.5" />
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+          <ThumbsUp className="size-3.5" />0
         </span>
-        <span className="flex items-center gap-1 text-xs text-gray-500">
-          0 <ThumbsDown className="size-3.5" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+          <ThumbsDown className="size-3.5" />0
         </span>
-        <button
-          type="button"
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
-          aria-label="Article options"
-        >
-          <MoreVertical className="size-4" />
-        </button>
+        <IconButton
+          icon={<MoreVertical />}
+          label="Article options"
+          variant="ghost"
+          size="sm"
+        />
       </div>
     </div>
   );

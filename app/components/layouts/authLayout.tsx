@@ -75,7 +75,8 @@ export default function AuthLayout() {
   const isTeamsArea =
     pathname.startsWith("/teams") ||
     pathname.startsWith("/contacts") ||
-    pathname.startsWith("/tickets");
+    pathname.startsWith("/tickets") ||
+    pathname.startsWith("/knowledge-base");
 
   return (
     <div

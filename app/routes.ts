@@ -36,6 +36,7 @@ export default [
       ]),
     ),
     route("/knowledge-base", "./routes/authPages/knowledgeBase.tsx"),
+    route("/knowledge-base/:docId", "./routes/authPages/viewKnowledgeBase.tsx"),
     route("/conversations", "./routes/authPages/conversations.tsx"),
     route("/ai", "./routes/authPages/ai.tsx"),
     route("/reports", "./routes/authPages/reports.tsx"),

@@ -6,7 +6,7 @@ export interface IKnowledgeBase {
   id: number;
   documentId: string;
   title: string;
-  content: JSON[];
+  content: string;
   author: User;
   organisation: Relationship;
   comments: IComment[];
@@ -19,6 +19,7 @@ export interface IKnowledgeBase {
 
 export enum KnowledgeBaseState {
   Published = "published",
+  Public = "PUBLIC",
   Draft = "draft",
   Archived = "archived",
 }
