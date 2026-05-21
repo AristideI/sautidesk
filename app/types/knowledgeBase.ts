@@ -1,5 +1,5 @@
 import type { IActivity } from "./activity";
-import type { IComment } from "./comment";
+import type { IComment, Relationship } from "./comment";
 import type { User } from "./models/backendUser";
 
 export interface IKnowledgeBase {
@@ -8,6 +8,7 @@ export interface IKnowledgeBase {
   title: string;
   content: JSON[];
   author: User;
+  organisation: Relationship;
   comments: IComment[];
   activities: IActivity[];
   state: KnowledgeBaseState;
@@ -16,7 +17,7 @@ export interface IKnowledgeBase {
   updatedAt: string;
 }
 
-enum KnowledgeBaseState {
+export enum KnowledgeBaseState {
   Published = "published",
   Draft = "draft",
   Archived = "archived",

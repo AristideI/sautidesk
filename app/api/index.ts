@@ -1,6 +1,7 @@
 import { authService } from "./services/auth.service";
 import { contactService } from "./services/contact.service";
 import { departmentService } from "./services/department.service";
+import { knowledgeBaseService } from "./services/knowledgeBase.service";
 import { organisationService } from "./services/organisation.service";
 import { roleService } from "./services/role.service";
 import { ticketService } from "./services/ticket.service";
@@ -14,4 +15,5 @@ export const API = {
   departmentService,
   organisationService,
   ticketService,
+  knowledgeBaseService,
 };
