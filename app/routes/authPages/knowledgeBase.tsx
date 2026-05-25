@@ -11,7 +11,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/iconButton";
@@ -180,6 +180,7 @@ function EmptyState() {
 // ── Page ───────────────────────────────────────────────────────────────────
 
 export default function KnowledgeBase() {
+  const navigate = useNavigate();
   const { organisation } = useOrganisation();
   const { knowledgeBases, loading, error, refetch } = useKnowledgeBase(
     organisation?.documentId ?? null,
@@ -212,6 +213,7 @@ export default function KnowledgeBase() {
             variant="primary"
             size="sm"
             leftIcon={<Plus className="size-3.5" />}
+            onClick={() => navigate("/knowledge-base/new")}
           >
             New Article
           </Button>

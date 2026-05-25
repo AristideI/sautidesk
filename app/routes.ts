@@ -7,8 +7,10 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-  index("routes/general/home.tsx"),
-  route("/login", "./routes/general/login.tsx"),
+  layout("./components/layouts/guestLayout.tsx", [
+    index("routes/general/home.tsx"),
+    route("/login", "./routes/general/login.tsx"),
+  ]),
   layout("./components/layouts/authLayout.tsx", [
     route("/dashboard", "./routes/authPages/dashboard.tsx"),
     route("/tickets", "./routes/authPages/tickets.tsx"),
@@ -36,6 +38,7 @@ export default [
       ]),
     ),
     route("/knowledge-base", "./routes/authPages/knowledgeBase.tsx"),
+    route("/knowledge-base/new", "./routes/authPages/createKnowledgeBase.tsx"),
     route("/knowledge-base/:docId", "./routes/authPages/viewKnowledgeBase.tsx"),
     route("/conversations", "./routes/authPages/conversations.tsx"),
     route("/ai", "./routes/authPages/ai.tsx"),

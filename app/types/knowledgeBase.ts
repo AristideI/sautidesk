@@ -13,13 +13,13 @@ export interface IKnowledgeBase {
   activities: IActivity[];
   state: KnowledgeBaseState;
   tags: string;
+  attachments: { url: string; name: string }[];
   createdAt: string;
   updatedAt: string;
 }
 
 export enum KnowledgeBaseState {
-  Published = "published",
+  Draft = "",
   Public = "PUBLIC",
-  Draft = "draft",
-  Archived = "archived",
+  Private = "PRIVATE",
 }

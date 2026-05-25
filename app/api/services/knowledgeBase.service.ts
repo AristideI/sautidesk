@@ -25,7 +25,24 @@ function unwrapOne(data: unknown): IKnowledgeBase | null {
   return null;
 }
 
+export type CreateKnowledgeBaseInput = {
+  title: string;
+  content: string;
+  state: string;
+  tags?: string;
+  organisation: string;
+};
+
 export const knowledgeBaseService = {
+  async create(input: CreateKnowledgeBaseInput): Promise<IKnowledgeBase> {
+    const response = await strapi.post<unknown>("/knowledge-bases", {
+      data: input,
+    });
+    const result = unwrapOne(response.data);
+    if (!result) throw new Error("Failed to create article.");
+    return result;
+  },
+
   async getKnowledgeBase(organisationId: string): Promise<IKnowledgeBase[]> {
     const response = await strapi.get<unknown>("/knowledge-bases", {
       params: {

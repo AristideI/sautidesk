@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import Markdown from "react-markdown";
 import { Link, useParams } from "react-router";
 
 import { knowledgeBaseService } from "~/api/services/knowledgeBase.service";
@@ -24,16 +23,15 @@ import type { IKnowledgeBase } from "~/types/knowledgeBase";
 // ── Sub-header ───────────────────────────────────────────────────────────────
 
 function SubHeader({ article }: { article: IKnowledgeBase }) {
-  const isLive =
-    article.state === KnowledgeBaseState.Published ||
-    article.state === KnowledgeBaseState.Public;
+  const isLive = article.state === KnowledgeBaseState.Public;
   const isDraft = article.state === KnowledgeBaseState.Draft;
 
   const stateLabel =
     article.state === KnowledgeBaseState.Public
-      ? "Published"
-      : article.state.charAt(0).toUpperCase() +
-        article.state.slice(1).toLowerCase();
+      ? "Public"
+      : article.state === KnowledgeBaseState.Private
+        ? "Private"
+        : "Draft";
 
   return (
     <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-5 py-2 dark:border-gray-800 dark:bg-gray-900">
@@ -101,9 +99,7 @@ function SubHeader({ article }: { article: IKnowledgeBase }) {
 function ArticleProperties({ article }: { article: IKnowledgeBase }) {
   const authorName = article.author?.username ?? article.author?.email ?? "—";
   const publishedOn = dayjs(article.updatedAt).format("MM/DD/YY");
-  const isLive =
-    article.state === KnowledgeBaseState.Published ||
-    article.state === KnowledgeBaseState.Public;
+  const isLive = article.state === KnowledgeBaseState.Public;
 
   return (
     <aside className="flex w-64 shrink-0 flex-col gap-px overflow-y-auto border-l border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
@@ -281,31 +277,12 @@ export default function ViewKnowledgeBase() {
             <h1 className="mb-6 text-2xl font-semibold text-gray-900 dark:text-gray-100">
               {article.title}
             </h1>
-            <div className="prose prose-sm prose-gray dark:prose-invert max-w-none">
-              <Markdown
-                components={{
-                  img: ({ src, alt }) => (
-                    <img
-                      src={src}
-                      alt={alt ?? ""}
-                      className="my-4 max-w-full rounded-lg border border-gray-200 dark:border-gray-700"
-                    />
-                  ),
-                  a: ({ href, children }) => (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary underline underline-offset-2"
-                    >
-                      {children}
-                    </a>
-                  ),
-                }}
-              >
-                {article.content}
-              </Markdown>
-            </div>
+            <div
+              className="prose prose-sm prose-gray dark:prose-invert max-w-none"
+              // Content is admin-authored HTML from Quill
+
+              dangerouslySetInnerHTML={{ __html: article.content }}
+            />
           </div>
         </div>
 
