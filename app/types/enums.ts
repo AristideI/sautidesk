@@ -35,3 +35,13 @@ export enum RoleType {
   DEPARTMENT_MANAGER = "department_manager",
   AGENT = "agent",
 }
+
+export type ViewKey =
+  | "all"
+  | "my_open_pending"
+  | "unassigned"
+  | "watching"
+  | "unresolved"
+  | "archived"
+  | "spam"
+  | "trash";
