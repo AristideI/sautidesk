@@ -22,6 +22,10 @@ import { KnowledgeBaseState } from "~/types/knowledgeBase";
 
 import type { IKnowledgeBase } from "~/types/knowledgeBase";
 
+export function meta() {
+  return [{ title: "Sautidesk | Knowledge Base" }];
+}
+
 // ── Hardcoded categories (to be replaced later) ────────────────────────────
 
 const CATEGORIES = ["General", "FAQ", "Billing"];

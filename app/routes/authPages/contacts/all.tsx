@@ -1,6 +1,10 @@
 import { AlertCircle, Loader2, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 
+export function meta() {
+  return [{ title: "Sautidesk | Contacts" }];
+}
+
 import { AddContactPanel } from "~/components/contacts/AddContactPanel";
 import { TeamsToolbar } from "~/components/teams/TeamsToolbar";
 import {

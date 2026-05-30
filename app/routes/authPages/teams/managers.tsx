@@ -21,6 +21,10 @@ const USER_SORT_OPTIONS: { value: UserSortField; label: string }[] = [
   { value: "phone", label: "Phone" },
 ];
 
+export function meta() {
+  return [{ title: "Sautidesk | Managers" }];
+}
+
 export default function TeamsManagers() {
   const { status: raw } = useParams();
   const status: TeamUserStatus =

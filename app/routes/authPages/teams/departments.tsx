@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router";
 
+export function meta() {
+  return [{ title: "Sautidesk | Departments" }];
+}
+
 import { TeamsDepartmentTable } from "~/components/teams/TeamsDepartmentTable";
 import {
   filterDepartmentsByToolbarQuery,

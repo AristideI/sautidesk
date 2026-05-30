@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router";
 
+export function meta() {
+  return [{ title: "Sautidesk | Agents" }];
+}
+
 import { API } from "~/api";
 import { AddAgentPanel } from "~/components/teams/AddAgentPanel";
 import {

@@ -27,6 +27,10 @@ import { TicketState } from "~/types/ticket";
 import type { TicketFilters } from "~/components/tickets/TicketFilterPanel";
 import type { ITicket } from "~/types/ticket";
 
+export function meta() {
+  return [{ title: "Sautidesk | Tickets" }];
+}
+
 // ── Views sidebar ──────────────────────────────────────────────────────────
 
 type ViewKey =
