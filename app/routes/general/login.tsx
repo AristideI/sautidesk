@@ -137,10 +137,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-950">
-      <main className="flex min-h-screen flex-col w-full">
+      <main className="flex min-h-screen w-full flex-col">
         <div className="flex flex-1 items-start justify-center px-6 py-20 lg:px-10">
           <div className="w-full max-w-md">
-            <div className="mb-6 mx-auto flex items-center justify-center gap-2">
+            <div className="mx-auto mb-6 flex items-center justify-center gap-2">
               <img
                 src="/logo/logoText.png"
                 alt="SautiDesk"
@@ -148,7 +148,7 @@ export default function Login() {
               />
             </div>
 
-            <div className="rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-gray-900 shadow-2xl">
+            <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
               <div className="space-y-2">
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
                   Log in to your account
@@ -328,18 +328,20 @@ export default function Login() {
                 </Link>
               </p>
             </div>
-          <div className="mt-10 text-center flex items-center justify-between gap-4 text-primary text-sm">
-            <Link to='/terms-of-service'>Terms of Service</Link>
-            <Link className="ml-4" to='/privacy-policy'>
-              Privacy Policy
-            </Link>
-          </div>
-          <div className="mt-10 text-center flex items-center justify-center gap-4 text-black text-sm">
-            <p>
-              Looking for the Customer Support Portal? {"   "}
-            <Link to='/support' className="text-primary font-bold">Sign in Here</Link>
-            </p>
-          </div>
+            <div className="text-primary mt-10 flex items-center justify-between gap-4 text-center text-sm">
+              <Link to="/terms-of-service">Terms of Service</Link>
+              <Link className="ml-4" to="/privacy-policy">
+                Privacy Policy
+              </Link>
+            </div>
+            <div className="mt-10 flex items-center justify-center gap-4 text-center text-sm text-black">
+              <p>
+                Looking for the Customer Support Portal? {"   "}
+                <Link to="/support" className="text-primary font-bold">
+                  Sign in Here
+                </Link>
+              </p>
+            </div>
             <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-500">
               © Sautidesk 2026
             </p>

@@ -75,7 +75,10 @@ export function Toolbar({
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (searchSettingsRef.current && !searchSettingsRef.current.contains(e.target as Node)) {
+      if (
+        searchSettingsRef.current &&
+        !searchSettingsRef.current.contains(e.target as Node)
+      ) {
         setSearchSettingsOpen(false);
       }
     }
@@ -87,9 +90,8 @@ export function Toolbar({
 
   return (
     <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5 dark:border-gray-800 dark:bg-gray-900">
-
       {/* Search */}
-      <div className="flex items-center gap-2 w-1/2">
+      <div className="flex w-1/2 items-center gap-2">
         <button
           type="button"
           onClick={onToggleSidebar}
@@ -129,7 +131,9 @@ export function Toolbar({
             Search Settings
           </button>
           {searchSettingsOpen && (
-            <SearchSettingsDropdown onClose={() => setSearchSettingsOpen(false)} />
+            <SearchSettingsDropdown
+              onClose={() => setSearchSettingsOpen(false)}
+            />
           )}
         </div>
       </div>
