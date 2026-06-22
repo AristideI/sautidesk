@@ -22,11 +22,11 @@ export type TeamsToolbarProps = {
   searchPlaceholder: string;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  sortOptions: TeamsToolbarSortOption[];
-  sortBy: string;
-  onSortByChange: (value: string) => void;
-  sortAscending: boolean;
-  onSortDirectionToggle: () => void;
+  sortOptions?: TeamsToolbarSortOption[];
+  sortBy?: string;
+  onSortByChange?: (value: string) => void;
+  sortAscending?: boolean;
+  onSortDirectionToggle?: () => void;
   onAdd?: () => void;
   addLabel?: string;
   /** When true, the Add button is disabled (e.g. organisation not loaded). */
@@ -79,7 +79,7 @@ export function TeamsToolbar({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
         <Button
           type="button"
           variant="primary"
@@ -91,40 +91,42 @@ export function TeamsToolbar({
           {addLabel}
         </Button>
 
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            Sort By:
-          </span>
-          <div className="flex items-center gap-1.5">
-            <select
-              value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value)}
-              className="focus:border-primary focus:ring-primary h-8 min-w-[10rem] rounded-md border border-gray-200 bg-white py-1 pr-8 pl-2 text-sm text-gray-900 focus:ring-1 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-            >
-              {sortOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={onSortDirectionToggle}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-              aria-label={
-                sortAscending
-                  ? "Sort ascending. Click for descending."
-                  : "Sort descending. Click for ascending."
-              }
-            >
-              {sortAscending ? (
-                <ArrowUp className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
+        {sortOptions && sortOptions.length > 0 ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              Sort By:
+            </span>
+            <div className="flex items-center gap-1.5">
+              <select
+                value={sortBy}
+                onChange={(e) => onSortByChange?.(e.target.value)}
+                className="focus:border-primary focus:ring-primary h-8 min-w-[10rem] rounded-md border border-gray-200 bg-white py-1 pr-8 pl-2 text-sm text-gray-900 focus:ring-1 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              >
+                {sortOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={onSortDirectionToggle}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                aria-label={
+                  sortAscending
+                    ? "Sort ascending. Click for descending."
+                    : "Sort descending. Click for ascending."
+                }
+              >
+                {sortAscending ? (
+                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <div className="relative w-full max-w-xl min-w-[12rem] flex-1 sm:min-w-[18rem]">
           <input
