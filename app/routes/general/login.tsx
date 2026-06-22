@@ -136,90 +136,19 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-2 dark:bg-gray-950">
-      <aside className="from-primary relative hidden overflow-hidden bg-gradient-to-br to-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-indigo-500/30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl"
-        />
-
-        <div className="relative flex flex-col gap-8">
-          <Link to="/" className="inline-flex w-fit items-center">
-            <img
-              src="/logo/logoWhite.png"
-              alt="SautiDesk"
-              className="h-10 w-auto"
-            />
-          </Link>
-
-          <div className="space-y-4">
-            <h1 className="text-4xl leading-tight font-semibold tracking-tight">
-              Welcome to Sauti Desk
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-indigo-100">
-              Sauti Desk is your unified platform for managing support tickets,
-              communication, and knowledge sharing. Whether you&apos;re an
-              organization owner, team member, or client, everything you need is
-              in one place.
-            </p>
-          </div>
-
-          <ul className="flex flex-wrap gap-2">
-            {features.map(({ icon: Icon, label }) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium backdrop-blur-sm"
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="relative mt-10">
-          <img
-            src="/images/loginImage.webp"
-            alt="SautiDesk dashboard preview"
-            className="w-full rounded-xl border border-white/10 shadow-2xl shadow-black/40"
-          />
-          <p className="mt-6 text-xs text-indigo-200/80">
-            © Sautidesk 2026 — Built for teams of all sizes.
-          </p>
-        </div>
-      </aside>
-
-      <main className="flex min-h-screen flex-col">
-        <header className="flex items-center justify-between px-6 pt-6 lg:px-10">
-          <Link to="/" className="inline-flex items-center lg:hidden">
-            <img
-              src="/logo/logoText.png"
-              alt="SautiDesk"
-              className="h-8 w-auto"
-            />
-          </Link>
-
-          <div className="ml-auto flex items-center gap-3">
-            <ThemeToggle />
-            <Link
-              to="#"
-              className={getButtonClassNames({
-                variant: "primary",
-                size: "md",
-              })}
-            >
-              Book a Demo
-            </Link>
-          </div>
-        </header>
-
-        <div className="flex flex-1 items-center justify-center px-6 py-12 lg:px-10">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
+      <main className="flex min-h-screen w-full flex-col">
+        <div className="flex flex-1 items-start justify-center px-6 py-20 lg:px-10">
           <div className="w-full max-w-md">
-            <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="mx-auto mb-6 flex items-center justify-center gap-2">
+              <img
+                src="/logo/logoText.png"
+                alt="SautiDesk"
+                className="h-12 w-auto"
+              />
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
               <div className="space-y-2">
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
                   Log in to your account
@@ -399,8 +328,21 @@ export default function Login() {
                 </Link>
               </p>
             </div>
-
-            <p className="mt-8 text-center text-xs text-gray-500 lg:hidden dark:text-gray-500">
+            <div className="text-primary mt-10 flex items-center justify-between gap-4 text-center text-sm">
+              <Link to="/terms-of-service">Terms of Service</Link>
+              <Link className="ml-4" to="/privacy-policy">
+                Privacy Policy
+              </Link>
+            </div>
+            <div className="mt-10 flex items-center justify-center gap-4 text-center text-sm text-black">
+              <p>
+                Looking for the Customer Support Portal? {"   "}
+                <Link to="/support" className="text-primary font-bold">
+                  Sign in Here
+                </Link>
+              </p>
+            </div>
+            <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-500">
               © Sautidesk 2026
             </p>
           </div>

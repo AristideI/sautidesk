@@ -10,6 +10,20 @@ import type {
   TicketType,
 } from "~/types/ticket";
 
+export type TicketSearchQuery = {
+  search?: string;
+  status?: string;
+  priority?: string;
+  channel?: string;
+  type?: string;
+  assignedTo?: string;
+  contacts?: string;
+  company?: string;
+  updatedBy?: string;
+  closedBy?: string;
+  notifiedAgents?: string;
+};
+
 export type CreateTicketInput = {
   Subject: string;
   description: string;
@@ -49,14 +63,48 @@ function unwrapOne(data: unknown): ITicket {
 }
 
 export const ticketService = {
-  async getTicketsByOrganisation(orgDocumentId: string): Promise<ITicket[]> {
-    const response = await strapi.get<unknown>("/tickets", {
-      params: {
-        populate: "*",
-        "filters[organisation][documentId][$eq]": orgDocumentId,
-      },
-    });
+  async getTicketsByOrganisation(
+    orgDocumentId: string,
+    query: TicketSearchQuery = {},
+  ): Promise<ITicket[]> {
+    const params: Record<string, string> = {
+      populate: "*",
+      "filters[organisation][documentId][$eq]": orgDocumentId,
+    };
 
+    if (query.search) {
+      params["filters[$or][0][Subject][$containsi]"] = query.search;
+      params["filters[$or][1][description][$containsi]"] = query.search;
+    }
+    if (query.status) {
+      params["filters[state][$eq]"] = query.status;
+    }
+    if (query.priority) {
+      params["filters[priority][$eq]"] = query.priority;
+    }
+    if (query.channel) {
+      params["filters[channel][$eq]"] = query.channel;
+    }
+    if (query.type) {
+      params["filters[type][$eq]"] = query.type;
+    }
+    if (query.assignedTo) {
+      params["filters[ownedBy][documentId][$eq]"] = query.assignedTo;
+    }
+    if (query.contacts) {
+      params["filters[contact][documentId][$eq]"] = query.contacts;
+    }
+    if (query.company) {
+      params["filters[organisation][name][$containsi]"] = query.company;
+    }
+    if (query.updatedBy) {
+      params["filters[updatedBy][documentId][$eq]"] = query.updatedBy;
+    }
+    if (query.closedBy) {
+      params["filters[closedBy][documentId][$eq]"] = query.closedBy;
+    }
+
+    const response = await strapi.get<unknown>("/tickets", { params });
     return unwrapList(response.data);
   },
 

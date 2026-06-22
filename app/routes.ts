@@ -10,6 +10,9 @@ export default [
   layout("./components/layouts/guestLayout.tsx", [
     index("routes/general/home.tsx"),
     route("/login", "./routes/general/login.tsx"),
+    route("/terms-of-service", "./routes/general/termsOfService.tsx"),
+    route("/privacy-policy", "./routes/general/privacyPolicy.tsx"),
+    route("/support", "./routes/general/support.tsx"),
   ]),
   layout("./components/layouts/authLayout.tsx", [
     route("/dashboard", "./routes/authPages/dashboard.tsx"),
@@ -44,6 +47,5 @@ export default [
     route("/ai", "./routes/authPages/ai.tsx"),
     route("/reports", "./routes/authPages/reports.tsx"),
     route("/settings", "./routes/authPages/settings.tsx"),
-    route("/support", "./routes/authPages/support.tsx"),
   ]),
 ] satisfies RouteConfig;

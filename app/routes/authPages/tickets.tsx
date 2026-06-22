@@ -56,6 +56,7 @@ export default function Tickets() {
   const [activeView, setActiveView] = useState<ViewKey>("unresolved");
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [filters, setFilters] = useState<TicketFilters>(DEFAULT_FILTERS);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const filterCount = activeFilterCount(filters);
 
@@ -65,14 +66,18 @@ export default function Tickets() {
         total={tickets.length}
         onFilterOpen={() => setFilterPanelOpen((o) => !o)}
         filterCount={filterCount}
+        sidebarCollapsed={sidebarCollapsed}
+        onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <TicketSideBar
-          tickets={tickets}
-          activeView={activeView}
-          onViewChange={setActiveView}
-        />
+        {!sidebarCollapsed && (
+          <TicketSideBar
+            tickets={tickets}
+            activeView={activeView}
+            onViewChange={setActiveView}
+          />
+        )}
 
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {isLoading ? (

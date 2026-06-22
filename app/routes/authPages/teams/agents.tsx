@@ -7,11 +7,7 @@ export function meta() {
 
 import { API } from "~/api";
 import { AddAgentPanel } from "~/components/teams/AddAgentPanel";
-import {
-  filterUsersByToolbarQuery,
-  sortUsers,
-  type UserSortField,
-} from "~/components/teams/teamsListHelpers";
+import { filterUsersByToolbarQuery } from "~/components/teams/teamsListHelpers";
 import { TeamsToolbar } from "~/components/teams/TeamsToolbar";
 import { TeamsUserTable } from "~/components/teams/TeamsUserTable";
 import { useOrganisation } from "~/contexts/organisationContext";
@@ -21,13 +17,6 @@ import type { TeamUserStatus } from "~/hooks/useUsersByRole";
 import type { Department } from "~/types/models/department";
 
 const VALID = new Set(["all", "suspended", "deleted"]);
-
-const USER_SORT_OPTIONS: { value: UserSortField; label: string }[] = [
-  { value: "username", label: "Contact Name" },
-  { value: "email", label: "Email" },
-  { value: "department", label: "Department" },
-  { value: "phone", label: "Phone" },
-];
 
 export default function TeamsAgents() {
   const { status: raw } = useParams();
@@ -59,17 +48,22 @@ export default function TeamsAgents() {
   }, [organisation]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<UserSortField>("username");
-  const [sortAscending, setSortAscending] = useState(true);
+  const [page, setPage] = useState(0);
 
-  const displayUsers = useMemo(() => {
-    const filtered = filterUsersByToolbarQuery(users, searchQuery);
-    return sortUsers(filtered, sortBy, sortAscending);
-  }, [users, searchQuery, sortBy, sortAscending]);
+  const PAGE_SIZE = 20;
+
+  const displayUsers = useMemo(
+    () => filterUsersByToolbarQuery(users, searchQuery),
+    [users, searchQuery],
+  );
 
   const total = displayUsers.length;
-  const rangeStart = total === 0 ? 0 : 1;
-  const rangeEnd = total;
+  const pagedUsers = displayUsers.slice(
+    page * PAGE_SIZE,
+    (page + 1) * PAGE_SIZE,
+  );
+  const rangeStart = total === 0 ? 0 : page * PAGE_SIZE + 1;
+  const rangeEnd = Math.min((page + 1) * PAGE_SIZE, total);
 
   if (!raw || !VALID.has(raw)) {
     return <Navigate to="/teams/agents/all" replace />;
@@ -82,15 +76,17 @@ export default function TeamsAgents() {
       <TeamsToolbar
         searchPlaceholder="Search Contact Name or Email or Title"
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        sortOptions={USER_SORT_OPTIONS}
-        sortBy={sortBy}
-        onSortByChange={(v) => setSortBy(v as UserSortField)}
-        sortAscending={sortAscending}
-        onSortDirectionToggle={() => setSortAscending((a) => !a)}
+        onSearchChange={(v) => {
+          setSearchQuery(v);
+          setPage(0);
+        }}
         rangeStart={rangeStart}
         rangeEnd={rangeEnd}
         totalCount={total}
+        disablePrev={page === 0}
+        disableNext={rangeEnd >= total}
+        onPrevPage={() => setPage((p) => p - 1)}
+        onNextPage={() => setPage((p) => p + 1)}
         addLabel="Add agent"
         onAdd={canAdd ? () => void openAddPanel() : undefined}
         addDisabled={!canAdd}
@@ -98,7 +94,7 @@ export default function TeamsAgents() {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         <TeamsUserTable
           key={status}
-          users={displayUsers}
+          users={pagedUsers}
           loading={loading}
           error={error}
           onRetry={refetch}
