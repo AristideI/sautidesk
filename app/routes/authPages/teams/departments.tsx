@@ -47,7 +47,10 @@ export default function TeamsDepartments() {
       <TeamsToolbar
         searchPlaceholder="Search department name or description"
         searchQuery={searchQuery}
-        onSearchChange={(v) => { setSearchQuery(v); setPage(0); }}
+        onSearchChange={(v) => {
+          setSearchQuery(v);
+          setPage(0);
+        }}
         rangeStart={rangeStart}
         rangeEnd={rangeEnd}
         totalCount={total}

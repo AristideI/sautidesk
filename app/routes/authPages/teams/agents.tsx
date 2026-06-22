@@ -58,7 +58,10 @@ export default function TeamsAgents() {
   );
 
   const total = displayUsers.length;
-  const pagedUsers = displayUsers.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const pagedUsers = displayUsers.slice(
+    page * PAGE_SIZE,
+    (page + 1) * PAGE_SIZE,
+  );
   const rangeStart = total === 0 ? 0 : page * PAGE_SIZE + 1;
   const rangeEnd = Math.min((page + 1) * PAGE_SIZE, total);
 
@@ -73,7 +76,10 @@ export default function TeamsAgents() {
       <TeamsToolbar
         searchPlaceholder="Search Contact Name or Email or Title"
         searchQuery={searchQuery}
-        onSearchChange={(v) => { setSearchQuery(v); setPage(0); }}
+        onSearchChange={(v) => {
+          setSearchQuery(v);
+          setPage(0);
+        }}
         rangeStart={rangeStart}
         rangeEnd={rangeEnd}
         totalCount={total}

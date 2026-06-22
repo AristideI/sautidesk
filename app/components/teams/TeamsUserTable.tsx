@@ -56,9 +56,13 @@ function sortUsers(users: User[], key: SortKey, dir: SortDir): User[] {
         break;
       case "organisation": {
         const aOrg =
-          typeof a.organisation === "object" ? (a.organisation?.name ?? "") : "";
+          typeof a.organisation === "object"
+            ? (a.organisation?.name ?? "")
+            : "";
         const bOrg =
-          typeof b.organisation === "object" ? (b.organisation?.name ?? "") : "";
+          typeof b.organisation === "object"
+            ? (b.organisation?.name ?? "")
+            : "";
         cmp = aOrg.localeCompare(bOrg);
         break;
       }
@@ -69,8 +73,7 @@ function sortUsers(users: User[], key: SortKey, dir: SortDir): User[] {
         cmp = (a.role?.name ?? "").localeCompare(b.role?.name ?? "");
         break;
       case "createdAt":
-        cmp =
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         break;
     }
     return dir === "asc" ? cmp : -cmp;
@@ -232,7 +235,11 @@ export function TeamsUserTable({
     );
   }
 
-  const sharedHeaderProps = { activeKey: sortKey, dir: sortDir, onSort: handleSort };
+  const sharedHeaderProps = {
+    activeKey: sortKey,
+    dir: sortDir,
+    onSort: handleSort,
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -251,14 +258,54 @@ export function TeamsUserTable({
                 aria-label="Select all"
               />
             </th>
-            <SortableHeader label="Name" sortKey="subject" className="min-w-48" {...sharedHeaderProps} />
-            <SortableHeader label="Email" sortKey="email" className="min-w-40" {...sharedHeaderProps} />
-            <SortableHeader label="Department" sortKey="department" className="min-w-28" {...sharedHeaderProps} />
-            <SortableHeader label="Phone" sortKey="phone" className="min-w-28" {...sharedHeaderProps} />
-            <SortableHeader label="Organisation" sortKey="organisation" className="min-w-28" {...sharedHeaderProps} />
-            <SortableHeader label="State" sortKey="state" className="min-w-24" {...sharedHeaderProps} />
-            <SortableHeader label="Role" sortKey="role" className="min-w-24" {...sharedHeaderProps} />
-            <SortableHeader label="Created" sortKey="createdAt" className="min-w-24" {...sharedHeaderProps} />
+            <SortableHeader
+              label="Name"
+              sortKey="subject"
+              className="min-w-48"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Email"
+              sortKey="email"
+              className="min-w-40"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Department"
+              sortKey="department"
+              className="min-w-28"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Phone"
+              sortKey="phone"
+              className="min-w-28"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Organisation"
+              sortKey="organisation"
+              className="min-w-28"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="State"
+              sortKey="state"
+              className="min-w-24"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Role"
+              sortKey="role"
+              className="min-w-24"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Created"
+              sortKey="createdAt"
+              className="min-w-24"
+              {...sharedHeaderProps}
+            />
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-gray-950">

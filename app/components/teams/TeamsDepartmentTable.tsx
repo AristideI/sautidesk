@@ -207,7 +207,11 @@ export function TeamsDepartmentTable({
     );
   }
 
-  const sharedHeaderProps = { activeKey: sortKey, dir: sortDir, onSort: handleSort };
+  const sharedHeaderProps = {
+    activeKey: sortKey,
+    dir: sortDir,
+    onSort: handleSort,
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -226,10 +230,30 @@ export function TeamsDepartmentTable({
                 aria-label="Select all"
               />
             </th>
-            <SortableHeader label="Name" sortKey="name" className="min-w-48" {...sharedHeaderProps} />
-            <SortableHeader label="Description" sortKey="description" className="min-w-60" {...sharedHeaderProps} />
-            <SortableHeader label="State" sortKey="state" className="min-w-24" {...sharedHeaderProps} />
-            <SortableHeader label="Updated" sortKey="updatedAt" className="min-w-28" {...sharedHeaderProps} />
+            <SortableHeader
+              label="Name"
+              sortKey="name"
+              className="min-w-48"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Description"
+              sortKey="description"
+              className="min-w-60"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="State"
+              sortKey="state"
+              className="min-w-24"
+              {...sharedHeaderProps}
+            />
+            <SortableHeader
+              label="Updated"
+              sortKey="updatedAt"
+              className="min-w-28"
+              {...sharedHeaderProps}
+            />
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-gray-950">
@@ -266,7 +290,11 @@ export function TeamsDepartmentTable({
                   <TeamStateBadge state={row.state} />
                 </TD>
                 <TD className="whitespace-nowrap text-gray-500 dark:text-gray-400">
-                  {row.updatedAt ? dayjs(row.updatedAt).fromNow() : <EmptyCell />}
+                  {row.updatedAt ? (
+                    dayjs(row.updatedAt).fromNow()
+                  ) : (
+                    <EmptyCell />
+                  )}
                 </TD>
               </tr>
             );
