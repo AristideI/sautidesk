@@ -6,17 +6,76 @@ import { cn } from "~/helper/cn";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
+export type TicketCreatedFilter =
+  | "15m"
+  | "30m"
+  | "1h"
+  | "today"
+  | "yesterday"
+  | "7d"
+  | "";
+
+export type TicketDueByFilter = "overdue" | "today" | "24h" | "72h" | "5d" | "";
+
+export type TicketFirstResponseFilter = "overdue" | "today" | "";
+
+export type TicketPriority = "low" | "medium" | "high" | "urgent" | "";
+
+export type TicketType =
+  | "INCIDENT"
+  | "QUESTION"
+  | "REQUEST"
+  | "PROBLEM"
+  | "SUGGESTION"
+  | "CHANGE"
+  | "OTHER"
+  | "";
+
+export type TicketStatus =
+  | "open"
+  | "pending"
+  | "on_hold"
+  | "in_progress"
+  | "resolved"
+  | "closed"
+  | "";
+
+export type TicketChannel =
+  | "email"
+  | "sms"
+  | "voice"
+  | "chat"
+  | "web"
+  | "api"
+  | "";
+
 export type TicketFilters = {
+  // Time-based
+  createdAt: TicketCreatedFilter;
+  dueBy: TicketDueByFilter;
+  firstResponseTime: TicketFirstResponseFilter;
+
+  // SLA
+  slaTimer: string;
+
+  // Enum filters
+  priority: TicketPriority;
+  type: TicketType;
+  status: TicketStatus;
+  channel: TicketChannel;
+
+  // Entity references
+  assignedTo: string;
+  group: string;
   updatedBy: string;
   closedBy: string;
   notifiedAgents: string;
-  channel: string;
-  company: string;
   contacts: string;
-  type: string;
-  assignedTo: string;
-  priority: string;
-  status: string;
+  company: string;
+
+  // Text search
+  tags: string;
+  search: string;
 };
 
 // ── Props ────────────────────────────────────────────────────────────────────
@@ -28,9 +87,9 @@ type TicketFilterPanelProps = {
   onApply: () => void;
 };
 
-// ── Field row ────────────────────────────────────────────────────────────────
+// ── Field rows ───────────────────────────────────────────────────────────────
 
-const inputCls =
+const sharedCls =
   "w-full rounded border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:placeholder:text-gray-500";
 
 function Field({
@@ -58,8 +117,46 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Type To Search"
-        className={inputCls}
+        className={sharedCls}
       />
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  id,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  id: string;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label
+        htmlFor={id}
+        className="text-xs font-medium text-gray-700 dark:text-gray-300"
+      >
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={sharedCls}
+      >
+        <option value="">Any</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -75,7 +172,7 @@ export function TicketFilterPanel({
   const id = useId();
 
   const set = (key: keyof TicketFilters) => (value: string) =>
-    onChange({ ...filters, [key]: value });
+    onChange({ ...filters, [key]: value } as TicketFilters);
 
   const count = activeFilterCount(filters);
 
@@ -106,6 +203,115 @@ export function TicketFilterPanel({
 
       {/* Fields */}
       <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-3 py-3">
+        {/* ── Time-based ── */}
+        <SelectField
+          id={`${id}-created`}
+          label="Created"
+          value={filters.createdAt}
+          onChange={set("createdAt")}
+          options={[
+            { value: "15m", label: "Last 15 minutes" },
+            { value: "30m", label: "Last 30 minutes" },
+            { value: "1h", label: "Last 1 hour" },
+            { value: "today", label: "Today" },
+            { value: "yesterday", label: "Yesterday" },
+            { value: "7d", label: "Last 7 days" },
+          ]}
+        />
+        <SelectField
+          id={`${id}-due`}
+          label="Due By"
+          value={filters.dueBy}
+          onChange={set("dueBy")}
+          options={[
+            { value: "overdue", label: "Overdue" },
+            { value: "today", label: "Today" },
+            { value: "24h", label: "Next 24 hours" },
+            { value: "72h", label: "Next 72 hours" },
+            { value: "5d", label: "Next 5 days" },
+          ]}
+        />
+        <SelectField
+          id={`${id}-first-response`}
+          label="First Response Time"
+          value={filters.firstResponseTime}
+          onChange={set("firstResponseTime")}
+          options={[
+            { value: "overdue", label: "Overdue" },
+            { value: "today", label: "Due Today" },
+          ]}
+        />
+
+        {/* ── Enum filters ── */}
+        <SelectField
+          id={`${id}-status`}
+          label="Status"
+          value={filters.status}
+          onChange={set("status")}
+          options={[
+            { value: "open", label: "Open" },
+            { value: "pending", label: "Pending" },
+            { value: "on_hold", label: "On Hold" },
+            { value: "in_progress", label: "In Progress" },
+            { value: "resolved", label: "Resolved" },
+            { value: "closed", label: "Closed" },
+          ]}
+        />
+        <SelectField
+          id={`${id}-priority`}
+          label="Priority"
+          value={filters.priority}
+          onChange={set("priority")}
+          options={[
+            { value: "low", label: "Low" },
+            { value: "medium", label: "Medium" },
+            { value: "high", label: "High" },
+            { value: "urgent", label: "Urgent" },
+          ]}
+        />
+        <SelectField
+          id={`${id}-type`}
+          label="Type"
+          value={filters.type}
+          onChange={set("type")}
+          options={[
+            { value: "INCIDENT", label: "Incident" },
+            { value: "QUESTION", label: "Question" },
+            { value: "REQUEST", label: "Request" },
+            { value: "PROBLEM", label: "Problem" },
+            { value: "SUGGESTION", label: "Suggestion" },
+            { value: "CHANGE", label: "Change" },
+            { value: "OTHER", label: "Other" },
+          ]}
+        />
+        <SelectField
+          id={`${id}-channel`}
+          label="Channel"
+          value={filters.channel}
+          onChange={set("channel")}
+          options={[
+            { value: "email", label: "Email" },
+            { value: "sms", label: "SMS" },
+            { value: "voice", label: "Voice" },
+            { value: "chat", label: "Chat" },
+            { value: "web", label: "Web" },
+            { value: "api", label: "API" },
+          ]}
+        />
+
+        {/* ── Entity references ── */}
+        <Field
+          id={`${id}-assigned`}
+          label="Assigned To"
+          value={filters.assignedTo}
+          onChange={set("assignedTo")}
+        />
+        <Field
+          id={`${id}-group`}
+          label="Group (Department)"
+          value={filters.group}
+          onChange={set("group")}
+        />
         <Field
           id={`${id}-updated`}
           label="Updated By"
@@ -125,10 +331,10 @@ export function TicketFilterPanel({
           onChange={set("notifiedAgents")}
         />
         <Field
-          id={`${id}-channel`}
-          label="Channel"
-          value={filters.channel}
-          onChange={set("channel")}
+          id={`${id}-contacts`}
+          label="Contacts"
+          value={filters.contacts}
+          onChange={set("contacts")}
         />
         <Field
           id={`${id}-company`}
@@ -137,34 +343,18 @@ export function TicketFilterPanel({
           onChange={set("company")}
         />
         <Field
-          id={`${id}-contacts`}
-          label="Contacts"
-          value={filters.contacts}
-          onChange={set("contacts")}
+          id={`${id}-sla`}
+          label="SLA Timer"
+          value={filters.slaTimer}
+          onChange={set("slaTimer")}
         />
+
+        {/* ── Text search ── */}
         <Field
-          id={`${id}-type`}
-          label="Type"
-          value={filters.type}
-          onChange={set("type")}
-        />
-        <Field
-          id={`${id}-assigned`}
-          label="Assigned To"
-          value={filters.assignedTo}
-          onChange={set("assignedTo")}
-        />
-        <Field
-          id={`${id}-priority`}
-          label="Priority"
-          value={filters.priority}
-          onChange={set("priority")}
-        />
-        <Field
-          id={`${id}-status`}
-          label="Status"
-          value={filters.status}
-          onChange={set("status")}
+          id={`${id}-tags`}
+          label="Tags"
+          value={filters.tags}
+          onChange={set("tags")}
         />
       </div>
 

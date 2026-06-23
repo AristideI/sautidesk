@@ -44,11 +44,11 @@ export default function ViewsSidebar({
   };
 
   return (
-    <aside className="flex w-48 shrink-0 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+    <aside className="flex w-52 shrink-0 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
       <button
         type="button"
         onClick={() => setCollapsed((c) => !c)}
-        className="flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold tracking-wide text-gray-600 uppercase hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-900"
+        className="flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold tracking-wide text-gray-600 uppercase hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-900"
       >
         <ChevronDown
           className={cn(
