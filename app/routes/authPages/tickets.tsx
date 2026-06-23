@@ -66,9 +66,7 @@ export default function Tickets() {
   const displayTickets = filteredTickets ?? tickets;
   const displayLoading = filteredTickets !== null ? isFiltering : isLoading;
   const displayError = filterError ?? error;
-  const handleRetry = filterError
-    ? refetchFiltered
-    : () => void refetch();
+  const handleRetry = filterError ? refetchFiltered : () => void refetch();
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">

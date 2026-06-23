@@ -133,7 +133,8 @@ export const ticketService = {
       params["filters[slaFirstResponseDueAt][$lt]"] = new Date().toISOString();
     }
     if (query.firstResponseBefore) {
-      params["filters[slaFirstResponseDueAt][$lte]"] = query.firstResponseBefore;
+      params["filters[slaFirstResponseDueAt][$lte]"] =
+        query.firstResponseBefore;
     }
 
     const response = await strapi.get<unknown>("/tickets", { params });

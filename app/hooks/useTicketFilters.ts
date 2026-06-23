@@ -65,9 +65,7 @@ function computeDueDateRange(
     case "5d":
       return {
         dueAfter: now.toISOString(),
-        dueBefore: new Date(
-          now.getTime() + 5 * 24 * 60 * 60_000,
-        ).toISOString(),
+        dueBefore: new Date(now.getTime() + 5 * 24 * 60 * 60_000).toISOString(),
       };
     default:
       return {};
@@ -168,7 +166,8 @@ export default function useTicketFilters() {
     /** Non-null only when at least one filter is active */
     filteredTickets: hasFilters ? (data ?? []) : null,
     isFiltering: hasFilters && isFetching,
-    filterError: error instanceof Error ? error : error ? new Error(String(error)) : null,
+    filterError:
+      error instanceof Error ? error : error ? new Error(String(error)) : null,
     activeFilterCount,
     refetchFiltered: () => void refetch(),
   };
