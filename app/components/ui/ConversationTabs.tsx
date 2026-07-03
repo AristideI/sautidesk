@@ -1,5 +1,3 @@
-import { cn } from "~/helper/cn";
-import { Button } from "./button";
 import {
   ChevronDown,
   Edit2,
@@ -11,6 +9,10 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+
+import { cn } from "~/helper/cn";
+
+import { Button } from "./button";
 
 export type TabKey = "conversations" | "activities" | "approvals" | "assets";
 

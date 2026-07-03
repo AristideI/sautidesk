@@ -1,19 +1,12 @@
 import {
-  AlertCircle,
   Calendar,
   ChevronDown,
-  Edit2,
-  Forward,
   Loader2,
   Mail,
-  MessageSquare,
   MoreHorizontal,
   Pencil,
   PlusCircle,
   Reply,
-  Share2,
-  UserPlus,
-  Users,
 } from "lucide-react";
 import React, { useState } from "react";
 import { useParams } from "react-router";
@@ -26,7 +19,6 @@ import {
   type TabKey,
 } from "~/components/ui/ConversationTabs";
 import ErrorState from "~/components/ui/ErrorState";
-import { cn } from "~/helper/cn";
 import { useTicket } from "~/hooks/useTicket";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
