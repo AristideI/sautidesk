@@ -10,6 +10,10 @@ import type { User } from "~/types/models/backendUser";
 export type ListUsersByRoleOptions = {
   /** Filters `User.state` when listing teams views. */
   status?: "all" | "suspended" | "deleted";
+  /** Only return users belonging to this organisation (documentId). */
+  organisationId?: string;
+  /** Only return users belonging to this department (documentId). */
+  departmentDocumentId?: string;
 };
 
 function unwrapList<T>(data: unknown): T[] {
@@ -99,6 +103,13 @@ export const usersService = {
       populate: "*",
       ...(stateParams ?? {}),
     };
+    if (options?.organisationId) {
+      params["filters[organisation][documentId][$eq]"] = options.organisationId;
+    }
+    if (options?.departmentDocumentId) {
+      params["filters[department][documentId][$eq]"] =
+        options.departmentDocumentId;
+    }
 
     const response = await strapi.get<unknown>("/users", { params });
     return unwrapList<User>(response.data);

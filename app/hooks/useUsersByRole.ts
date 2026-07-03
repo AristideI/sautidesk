@@ -10,7 +10,11 @@ export type TeamUserStatus = "all" | "suspended" | "deleted";
 /**
  * Loads users for a Strapi role type (e.g. managers, agents) with team tab filtering.
  */
-export function useUsersByRole(roleType: RoleType, status: TeamUserStatus) {
+export function useUsersByRole(
+  roleType: RoleType,
+  status: TeamUserStatus,
+  organisationId?: string,
+) {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +25,7 @@ export function useUsersByRole(roleType: RoleType, status: TeamUserStatus) {
     try {
       const list = await usersService.getUsersByRoleType(roleType, {
         status,
+        organisationId,
       });
       setUsers(list);
     } catch (err) {
@@ -31,7 +36,7 @@ export function useUsersByRole(roleType: RoleType, status: TeamUserStatus) {
     } finally {
       setLoading(false);
     }
-  }, [roleType, status]);
+  }, [roleType, status, organisationId]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {

@@ -4,6 +4,7 @@ import { Navigate, useParams } from "react-router";
 import { filterUsersByToolbarQuery } from "~/components/teams/teamsListHelpers";
 import { TeamsToolbar } from "~/components/teams/TeamsToolbar";
 import { TeamsUserTable } from "~/components/teams/TeamsUserTable";
+import { useOrganisation } from "~/contexts/organisationContext";
 import { useManagers } from "~/hooks/useManagers";
 
 import type { TeamUserStatus } from "~/hooks/useUsersByRole";
@@ -18,7 +19,11 @@ export default function TeamsManagers() {
   const { status: raw } = useParams();
   const status: TeamUserStatus =
     raw && VALID.has(raw) ? (raw as TeamUserStatus) : "all";
-  const { users, loading, error, refetch } = useManagers(status);
+  const { organisation } = useOrganisation();
+  const { users, loading, error, refetch } = useManagers(
+    status,
+    organisation?.documentId,
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);

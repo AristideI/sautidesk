@@ -1,40 +1,35 @@
 import {
   AlertCircle,
   Calendar,
-  CheckCircle2,
   ChevronDown,
-  Clock,
   Edit2,
   Forward,
-  Hash,
   Loader2,
   Mail,
   MessageSquare,
   MoreHorizontal,
   Pencil,
   PlusCircle,
-  RefreshCw,
   Reply,
   Share2,
-  Tag,
   UserPlus,
   Users,
-  XCircle,
 } from "lucide-react";
 import React, { useState } from "react";
 import { useParams } from "react-router";
 
-import CustomSelect, {
-  type SelectOption,
-} from "~/components/tickets/customSelect";
+import { TicketPropertiesPanel } from "~/components/tickets/TicketPropertiesPanel";
 import { Button } from "~/components/ui/button";
-import { useOrganisation } from "~/contexts/organisationContext";
+import {
+  ActionBar,
+  ConversationTabs,
+  type TabKey,
+} from "~/components/ui/ConversationTabs";
+import ErrorState from "~/components/ui/ErrorState";
 import { cn } from "~/helper/cn";
-import { useSla } from "~/hooks/useSla";
-import { useTicketData } from "~/hooks/useTicketData";
-import { TicketPriority, TicketState } from "~/types/ticket";
+import { useTicket } from "~/hooks/useTicket";
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleString("en-US", {
@@ -47,187 +42,6 @@ function formatDate(dateStr: string) {
   });
 }
 
-function formatDateOpt(dateStr: string | Date | null | undefined) {
-  if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleString("en-US", {
-    month: "2-digit",
-    day: "2-digit",
-    year: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-}
-
-const PRIORITY_DOT: Record<TicketPriority, string> = {
-  [TicketPriority.LOW]: "bg-green-500",
-  [TicketPriority.MEDIUM]: "bg-yellow-400",
-  [TicketPriority.HIGH]: "bg-orange-500",
-  [TicketPriority.URGENT]: "bg-red-600",
-};
-
-const STATE_OPTIONS: SelectOption<string>[] = Object.values(TicketState).map(
-  (s) => ({
-    value: s,
-    label: s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " "),
-  }),
-);
-
-const PRIORITY_SELECT_OPTIONS: SelectOption<string>[] = Object.values(
-  TicketPriority,
-).map((p) => ({
-  value: p,
-  label: p.charAt(0).toUpperCase() + p.slice(1),
-  dot: PRIORITY_DOT[p],
-}));
-
-// ── Sub-components ───────────────────────────────────────────────────────────
-
-function ActionBar() {
-  return (
-    <div className="flex shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-800 dark:bg-gray-950">
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={<Reply className="size-3.5" />}
-      >
-        Reply
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={<Forward className="size-3.5" />}
-      >
-        Forward
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={<Edit2 className="size-3.5" />}
-      >
-        Add Note
-      </Button>
-      <Button variant="ghost" size="sm">
-        <Pencil className="size-3.5" />
-      </Button>
-      <Button variant="ghost" size="sm">
-        <Share2 className="size-3.5" />
-      </Button>
-      <Button variant="ghost" size="sm">
-        <MessageSquare className="size-3.5" />
-      </Button>
-      <Button variant="ghost" size="sm">
-        <UserPlus className="size-3.5" />
-      </Button>
-      <Button variant="ghost" size="sm">
-        <Users className="size-3.5" />
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        rightIcon={<ChevronDown className="size-3.5" />}
-      >
-        More
-      </Button>
-    </div>
-  );
-}
-
-type TabKey = "conversations" | "activities" | "approvals" | "assets";
-
-function ConversationTabs({
-  active,
-  onChange,
-}: {
-  active: TabKey;
-  onChange: (t: TabKey) => void;
-}) {
-  const tabs: { key: TabKey; label: string; count?: number }[] = [
-    { key: "conversations", label: "Conversations" },
-    { key: "activities", label: "Activities" },
-    { key: "approvals", label: "Approvals", count: 0 },
-    { key: "assets", label: "Assets", count: 0 },
-  ];
-
-  return (
-    <div className="flex shrink-0 items-center gap-6 border-b border-gray-200 px-4 dark:border-gray-800">
-      {tabs.map((tab) => (
-        <button
-          key={tab.key}
-          type="button"
-          onClick={() => onChange(tab.key)}
-          className={cn(
-            "pt-2.5 pb-2 text-sm font-medium transition-colors",
-            active === tab.key
-              ? "border-b-2 border-blue-600 text-blue-600"
-              : "text-gray-500 hover:text-gray-800 dark:text-gray-400",
-          )}
-        >
-          {tab.label}
-          {tab.count !== undefined && ` (${tab.count})`}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  options,
-  placeholder,
-  required,
-}: {
-  label: string;
-  value: string;
-  options: SelectOption<string>[];
-  placeholder?: string;
-  required?: boolean;
-}) {
-  const id = React.useId();
-  const [current, setCurrent] = useState(value);
-  return (
-    <div className="flex flex-col gap-1">
-      <label
-        htmlFor={id}
-        className="text-xs font-medium text-gray-600 dark:text-gray-400"
-      >
-        {label}
-        {required && <span className="ml-0.5 text-red-500">*</span>}
-      </label>
-      <CustomSelect
-        id={id}
-        value={current}
-        onChange={setCurrent}
-        options={options}
-        placeholder={placeholder}
-      />
-    </div>
-  );
-}
-
-function InfoRow({
-  label,
-  icon,
-  children,
-}: {
-  label: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-1.5 text-xs">
-      {icon && <span className="mt-0.5 shrink-0 text-gray-400">{icon}</span>}
-      <span className="shrink-0 font-medium text-gray-500 dark:text-gray-400">
-        {label}:
-      </span>
-      <span className="text-gray-700 dark:text-gray-300">{children}</span>
-    </div>
-  );
-}
-
-// ── Loading / Error ──────────────────────────────────────────────────────────
-
 function LoadingState() {
   return (
     <div className="flex flex-1 items-center justify-center gap-2 text-sm text-gray-500">
@@ -237,33 +51,36 @@ function LoadingState() {
   );
 }
 
-function ErrorState({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry: () => void;
-}) {
-  return (
-    <div className="m-6 flex flex-col items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-6 text-center text-sm text-red-800">
-      <div className="flex items-start gap-2 text-left">
-        <AlertCircle className="mt-0.5 size-4 shrink-0" />
-        <span>{message}</span>
-      </div>
-      <Button variant="secondary" size="sm" onClick={onRetry}>
-        Try again
-      </Button>
-    </div>
-  );
-}
-
-// ── Page ─────────────────────────────────────────────────────────────────────
+// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ViewTicket() {
   const { docId } = useParams<{ docId: string }>();
-  const { ticket, loading, error, refetch } = useTicketData(docId ?? null);
-  const { organisation } = useOrganisation();
-  const { slas } = useSla(organisation?.documentId ?? null);
+  const {
+    ticket,
+    loading,
+    error,
+    refetch,
+    effectiveSlaId,
+    effectiveState,
+    effectivePriority,
+    effectiveType,
+    effectiveChannel,
+    effectiveDeptId,
+    effectiveAssignToId,
+    setDraftSlaId,
+    setDraftState,
+    setDraftPriority,
+    setDraftType,
+    setDraftChannel,
+    setSelectedDeptId,
+    setSelectedAssignToId,
+    slaOptions,
+    deptOptions,
+    assignToOptions,
+    handleUpdate,
+    updating,
+    updateError,
+  } = useTicket(docId ?? null);
   const [activeTab, setActiveTab] = useState<TabKey>("conversations");
   const [ticketPropWidth, setTicketPropWidth] = useState(288);
   const [contactWidth, setContactWidth] = useState(256);
@@ -305,11 +122,6 @@ export default function ViewTicket() {
 
   const contactInitial =
     ticket.contact?.first_name?.charAt(0).toUpperCase() ?? "?";
-
-  const slaOptions: SelectOption<string>[] = slas.map((s) => ({
-    value: s.documentId,
-    label: s.name,
-  }));
 
   const slaLabel = ticket.slaPolicy?.name ?? "No SLA Policy";
   const dueDateLabel = ticket.slaResolutionDueAt
@@ -496,183 +308,37 @@ export default function ViewTicket() {
         role="none"
         tabIndex={-1}
       />
-      <div
+      <TicketPropertiesPanel
         style={{ width: ticketPropWidth }}
-        className="flex shrink-0 flex-col bg-white dark:bg-gray-950"
-      >
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
-          <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-            Ticket Properties
-          </span>
-          <button type="button" className="text-gray-400 hover:text-gray-600">
-            <Pencil className="size-3.5" />
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4">
-          <SelectField
-            label="SLA"
-            value={ticket.slaPolicy?.documentId ?? ""}
-            options={slaOptions}
-            placeholder={slaLabel}
-            required
-          />
-          <SelectField
-            label="Status"
-            value={ticket.state}
-            options={STATE_OPTIONS}
-            required
-          />
-          <SelectField
-            label="Priority"
-            value={ticket.priority}
-            options={PRIORITY_SELECT_OPTIONS}
-            required
-          />
-          <SelectField
-            label="Department"
-            value={ticket.department?.name ?? "--"}
-            options={[
-              {
-                value: ticket.department?.name ?? "--",
-                label: ticket.department?.name ?? "--",
-              },
-            ]}
-          />
-          <SelectField
-            label="Organisation"
-            value={ticket.organisation?.name ?? "--"}
-            options={[
-              {
-                value: ticket.organisation?.name ?? "--",
-                label: ticket.organisation?.name ?? "--",
-              },
-            ]}
-          />
-          <SelectField
-            label="Assign To"
-            value={ticket.ownedBy?.username ?? "--"}
-            options={[
-              {
-                value: ticket.ownedBy?.username ?? "--",
-                label: ticket.ownedBy?.username ?? "--",
-              },
-            ]}
-          />
-          <SelectField
-            label="Type"
-            value={ticket.type ?? "--"}
-            options={[
-              { value: ticket.type ?? "--", label: ticket.type ?? "--" },
-            ]}
-          />
-          <SelectField
-            label="Channel"
-            value={ticket.channel}
-            options={[{ value: ticket.channel, label: ticket.channel }]}
-          />
-
-          {/* Tags */}
-          {ticket.tags && (
-            <div className="flex flex-col gap-1">
-              <span className="flex items-center gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-                <Tag className="size-3" /> Tags
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {ticket.tags
-                  .split(",")
-                  .map((t) => t.trim().replace(/^"|"$/g, ""))
-                  .filter(Boolean)
-                  .map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {/* CC */}
-          {ticket.cc && (
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                CC
-              </span>
-              <span className="text-xs break-all text-gray-700 dark:text-gray-300">
-                {ticket.cc}
-              </span>
-            </div>
-          )}
-
-          {/* SLA dates */}
-          <div className="flex flex-col gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-            <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              SLA Dates
-            </span>
-            <InfoRow
-              icon={<Clock className="size-3" />}
-              label="First Response Due"
-            >
-              {formatDateOpt(ticket.slaFirstResponseDueAt)}
-            </InfoRow>
-            <InfoRow icon={<Clock className="size-3" />} label="Resolution Due">
-              {formatDateOpt(ticket.slaResolutionDueAt)}
-            </InfoRow>
-            <InfoRow
-              icon={<CheckCircle2 className="size-3 text-green-500" />}
-              label="First Response Met"
-            >
-              {formatDateOpt(ticket.slaFirstResponseMetAt)}
-            </InfoRow>
-            <InfoRow
-              icon={<CheckCircle2 className="size-3 text-green-500" />}
-              label="SLA Resolved At"
-            >
-              {formatDateOpt(ticket.slaResolvedAt)}
-            </InfoRow>
-          </div>
-
-          {/* Resolution / Close */}
-          <div className="flex flex-col gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-            <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              Resolution
-            </span>
-            <InfoRow
-              icon={<CheckCircle2 className="size-3 text-blue-500" />}
-              label="Resolved At"
-            >
-              {formatDateOpt(ticket.resolvedAt)}
-            </InfoRow>
-            <InfoRow
-              icon={<XCircle className="size-3 text-gray-400" />}
-              label="Closed At"
-            >
-              {formatDateOpt(ticket.closedAt)}
-            </InfoRow>
-            <InfoRow
-              icon={<RefreshCw className="size-3" />}
-              label="Reopened Count"
-            >
-              {ticket.reopenedCount ?? 0}
-            </InfoRow>
-            <InfoRow icon={<Hash className="size-3" />} label="Resolved By">
-              {ticket.resolvedBy?.username ?? "—"}
-            </InfoRow>
-            <InfoRow icon={<Hash className="size-3" />} label="Closed By">
-              {ticket.closedBy?.username ?? "—"}
-            </InfoRow>
-          </div>
-        </div>
-
-        <div className="mt-auto border-t border-gray-200 p-4 dark:border-gray-800">
-          <Button variant="outline" size="sm" fullWidth>
-            Update Ticket
-          </Button>
-        </div>
-      </div>
+        ticket={ticket}
+        slaLabel={slaLabel}
+        options={{
+          sla: slaOptions,
+          department: deptOptions,
+          assignTo: assignToOptions,
+        }}
+        values={{
+          slaId: effectiveSlaId,
+          state: effectiveState,
+          priority: effectivePriority,
+          type: effectiveType,
+          channel: effectiveChannel,
+          deptId: effectiveDeptId,
+          assignToId: effectiveAssignToId,
+        }}
+        onChange={{
+          slaId: setDraftSlaId,
+          state: setDraftState,
+          priority: setDraftPriority,
+          type: setDraftType,
+          channel: setDraftChannel,
+          deptId: setSelectedDeptId,
+          assignToId: setSelectedAssignToId,
+        }}
+        onUpdate={() => void handleUpdate()}
+        updating={updating}
+        updateError={updateError}
+      />
 
       {/* ── Contact Details sidebar ── */}
       <div

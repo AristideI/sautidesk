@@ -22,12 +22,15 @@ export default function TeamsAgents() {
   const { status: raw } = useParams();
   const status: TeamUserStatus =
     raw && VALID.has(raw) ? (raw as TeamUserStatus) : "all";
-  const { users, loading, error, refetch } = useAgents(status);
   const {
     organisation,
     isLoading: orgLoading,
     error: orgError,
   } = useOrganisation();
+  const { users, loading, error, refetch } = useAgents(
+    status,
+    organisation?.documentId,
+  );
   const [addOpen, setAddOpen] = useState(false);
   const [addPanelKey, setAddPanelKey] = useState(0);
   const [addDepartments, setAddDepartments] = useState<Department[]>([]);
