@@ -1,17 +1,11 @@
 import axios from "axios";
 import {
   AlertCircle,
-  BotMessageSquare,
   Eye,
   EyeOff,
-  FileChartColumn,
-  Lightbulb,
   Loader2,
   Lock,
   Mail,
-  Scale,
-  Ticket,
-  UsersRound,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
