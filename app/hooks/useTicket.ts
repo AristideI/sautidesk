@@ -75,18 +75,22 @@ export function useTicket(docId: string | null) {
 
   const handleUpdate = useCallback(async () => {
     if (!docId) return;
+
+    // Build patch with only the fields the user explicitly changed
+    const input: Partial<CreateTicketInput> = {};
+    if (draftState) input.state = draftState as TicketState;
+    if (draftPriority) input.priority = draftPriority as TicketPriority;
+    if (draftChannel) input.channel = draftChannel as TicketChannel;
+    if (draftType) input.type = draftType as TicketType;
+    if (draftSlaId) input.slaPolicy = draftSlaId;
+    if (selectedDeptId) input.department = selectedDeptId;
+    if (selectedAssignToId) input.ownedBy = Number(selectedAssignToId);
+
+    if (Object.keys(input).length === 0) return;
+
     setUpdating(true);
     setUpdateError(null);
     try {
-      const input: Partial<CreateTicketInput> = {
-        state: effectiveState as TicketState,
-        priority: effectivePriority as TicketPriority,
-        channel: effectiveChannel as TicketChannel,
-        type: effectiveType as TicketType,
-        slaPolicy: effectiveSlaId || undefined,
-        department: effectiveDeptId || undefined,
-        ownedBy: effectiveAssignToId ? Number(effectiveAssignToId) : undefined,
-      };
       const result = await ticketService.updateTicket(docId, input);
       if (result) void refetch();
     } catch (err) {
@@ -99,13 +103,13 @@ export function useTicket(docId: string | null) {
   }, [
     docId,
     refetch,
-    effectiveState,
-    effectivePriority,
-    effectiveChannel,
-    effectiveType,
-    effectiveSlaId,
-    effectiveDeptId,
-    effectiveAssignToId,
+    draftState,
+    draftPriority,
+    draftChannel,
+    draftType,
+    draftSlaId,
+    selectedDeptId,
+    selectedAssignToId,
   ]);
 
   const slaOptions: SelectOption<string>[] = slas.map((s) => ({
