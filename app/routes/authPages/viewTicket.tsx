@@ -226,14 +226,16 @@ export default function ViewTicket() {
           )}
           {activeTab === "activities" && (
             <div className="flex flex-col gap-2">
-              {ticket.activities.length === 0 ? (
+              {ticket.ticketActivities.length === 0 ? (
                 <p className="text-sm text-gray-400">No activities yet.</p>
               ) : (
-                ticket.activities.map((a) => (
+                ticket.ticketActivities.map((a) => (
                   <div key={a.id} className="flex items-start gap-2 text-sm">
                     <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-blue-400" />
                     <span className="text-gray-700 dark:text-gray-300">
-                      {a.content}
+                      {a.metadata?.field
+                        ? `${a.metadata.field} changed from "${a.metadata.old ?? "none"}" to "${a.metadata.new ?? "none"}"`
+                        : a.type}
                     </span>
                     {a.createdAt && (
                       <span className="ml-auto shrink-0 text-xs text-gray-400">

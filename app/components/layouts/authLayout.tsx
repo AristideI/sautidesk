@@ -76,7 +76,9 @@ export default function AuthLayout() {
     pathname.startsWith("/teams") ||
     pathname.startsWith("/contacts") ||
     pathname.startsWith("/tickets") ||
-    pathname.startsWith("/knowledge-base");
+    pathname.startsWith("/knowledge-base") ||
+    pathname.startsWith("/ai") ||
+    pathname.startsWith("/conversations");
 
   return (
     <div

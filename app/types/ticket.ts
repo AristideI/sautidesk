@@ -1,10 +1,10 @@
-import type { IActivity } from "./activity";
 import type { IComment, Relationship } from "./comment";
 import type { BackendContact } from "./contact";
 import type { User } from "./models/backendUser";
 import type { Department } from "./models/department";
 import type { INote } from "./note";
 import type { ISLA } from "./sla";
+import type { ITicketActivity } from "./ticketActivity";
 import type { IHistoryEntry } from "./ticketDepartmentHistory";
 
 export interface ITicket {
@@ -36,7 +36,7 @@ export interface ITicket {
   history: IHistoryEntry[];
   comments: IComment[];
   notes: INote[];
-  activities: IActivity[];
+  ticketActivities: ITicketActivity[];
   cc: string;
   similarTickets: { id: number; documentId: string; Subject: string }[];
   createdAt: string;
