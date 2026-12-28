@@ -8,6 +8,7 @@ export function meta() {
 import { TeamsDepartmentTable } from "~/components/teams/TeamsDepartmentTable";
 import { filterDepartmentsByToolbarQuery } from "~/components/teams/teamsListHelpers";
 import { TeamsToolbar } from "~/components/teams/TeamsToolbar";
+import { useOrganisation } from "~/contexts/organisationContext";
 import { useDepartments } from "~/hooks/useDepartments";
 
 import type { TeamUserStatus } from "~/hooks/useUsersByRole";
@@ -20,7 +21,11 @@ export default function TeamsDepartments() {
   const { status: raw } = useParams();
   const status: TeamUserStatus =
     raw && VALID.has(raw) ? (raw as TeamUserStatus) : "all";
-  const { departments, loading, error, refetch } = useDepartments(status);
+  const { organisation } = useOrganisation();
+  const { departments, loading, error, refetch } = useDepartments(
+    status,
+    organisation?.documentId,
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);

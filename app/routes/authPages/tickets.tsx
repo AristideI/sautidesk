@@ -6,22 +6,14 @@ import TicketSideBar from "~/components/tickets/ticketSideBar";
 import { TicketsTable } from "~/components/tickets/TicketsTable";
 import { Toolbar } from "~/components/tickets/ticketsToolBar";
 import { Button } from "~/components/ui/button";
-import { DEFAULT_FILTERS } from "~/constants/defaultTicketFilters";
 import { useTickets } from "~/contexts/ticketContext";
-import { activeFilterCount } from "~/helper/activeFilterCount";
+import useTicketFilters from "~/hooks/useTicketFilters";
 
-import type { TicketFilters } from "~/components/tickets/TicketFilterPanel";
 import type { ViewKey } from "~/types/enums";
 
 export function meta() {
   return [{ title: "Sautidesk | Tickets" }];
 }
-
-// ── Views sidebar ──────────────────────────────────────────────────────────
-
-// ── Toolbar ────────────────────────────────────────────────────────────────
-
-// ── Loading / error states ─────────────────────────────────────────────────
 
 function LoadingState() {
   return (
@@ -52,22 +44,40 @@ function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
 // ── Page ───────────────────────────────────────────────────────────────────
 
 export default function Tickets() {
+  // Unfiltered tickets for the sidebar view counts + background polling
   const { tickets, isLoading, error, refetch } = useTickets();
+
+  // Filter state + server-side filtered fetch
+  const {
+    filters,
+    setFilters,
+    filteredTickets,
+    isFiltering,
+    filterError,
+    activeFilterCount,
+    refetchFiltered,
+  } = useTicketFilters();
+
   const [activeView, setActiveView] = useState<ViewKey>("unresolved");
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
-  const [filters, setFilters] = useState<TicketFilters>(DEFAULT_FILTERS);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const filterCount = activeFilterCount(filters);
+  // When filters are active show filtered results, otherwise show all tickets
+  const displayTickets = filteredTickets ?? tickets;
+  const displayLoading = filteredTickets !== null ? isFiltering : isLoading;
+  const displayError = filterError ?? error;
+  const handleRetry = filterError ? refetchFiltered : () => void refetch();
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <Toolbar
-        total={tickets.length}
+        total={displayTickets.length}
         onFilterOpen={() => setFilterPanelOpen((o) => !o)}
-        filterCount={filterCount}
+        filterCount={activeFilterCount}
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
+        search={filters.search}
+        onSearchChange={(value) => setFilters({ ...filters, search: value })}
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -80,12 +90,12 @@ export default function Tickets() {
         )}
 
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-          {isLoading ? (
+          {displayLoading ? (
             <LoadingState />
-          ) : error ? (
-            <ErrorState error={error} onRetry={() => void refetch()} />
+          ) : displayError ? (
+            <ErrorState error={displayError} onRetry={handleRetry} />
           ) : (
-            <TicketsTable tickets={tickets} />
+            <TicketsTable tickets={displayTickets} />
           )}
         </div>
 

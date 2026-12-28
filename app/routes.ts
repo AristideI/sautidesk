@@ -7,12 +7,14 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
+  // Public customer portal — intentionally outside guestLayout, which redirects
+  // authenticated users to /dashboard. The portal must be reachable by anyone.
+  route("/support", "./routes/general/support.tsx"),
   layout("./components/layouts/guestLayout.tsx", [
     index("routes/general/home.tsx"),
     route("/login", "./routes/general/login.tsx"),
     route("/terms-of-service", "./routes/general/termsOfService.tsx"),
     route("/privacy-policy", "./routes/general/privacyPolicy.tsx"),
-    route("/support", "./routes/general/support.tsx"),
   ]),
   layout("./components/layouts/authLayout.tsx", [
     route("/dashboard", "./routes/authPages/dashboard.tsx"),

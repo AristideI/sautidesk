@@ -22,6 +22,14 @@ export type TicketSearchQuery = {
   updatedBy?: string;
   closedBy?: string;
   notifiedAgents?: string;
+  group?: string;
+  tags?: string;
+  slaTimer?: string;
+  createdAfter?: string;
+  dueBefore?: string;
+  dueAfter?: string;
+  firstResponseOverdue?: boolean;
+  firstResponseBefore?: string;
 };
 
 export type CreateTicketInput = {
@@ -102,6 +110,31 @@ export const ticketService = {
     }
     if (query.closedBy) {
       params["filters[closedBy][documentId][$eq]"] = query.closedBy;
+    }
+    if (query.group) {
+      params["filters[department][documentId][$eq]"] = query.group;
+    }
+    if (query.tags) {
+      params["filters[tags][$containsi]"] = query.tags;
+    }
+    if (query.slaTimer) {
+      params["filters[slaPolicy][documentId][$eq]"] = query.slaTimer;
+    }
+    if (query.createdAfter) {
+      params["filters[createdAt][$gte]"] = query.createdAfter;
+    }
+    if (query.dueBefore) {
+      params["filters[slaResolutionDueAt][$lt]"] = query.dueBefore;
+    }
+    if (query.dueAfter) {
+      params["filters[slaResolutionDueAt][$gte]"] = query.dueAfter;
+    }
+    if (query.firstResponseOverdue) {
+      params["filters[slaFirstResponseDueAt][$lt]"] = new Date().toISOString();
+    }
+    if (query.firstResponseBefore) {
+      params["filters[slaFirstResponseDueAt][$lte]"] =
+        query.firstResponseBefore;
     }
 
     const response = await strapi.get<unknown>("/tickets", { params });

@@ -62,12 +62,16 @@ export function Toolbar({
   filterCount,
   sidebarCollapsed,
   onToggleSidebar,
+  search,
+  onSearchChange,
 }: {
   total: number;
   onFilterOpen: () => void;
   filterCount: number;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
+  search: string;
+  onSearchChange: (value: string) => void;
 }) {
   const navigate = useNavigate();
   const [searchSettingsOpen, setSearchSettingsOpen] = useState(false);
@@ -117,8 +121,9 @@ export function Toolbar({
           <input
             type="text"
             placeholder="Search Tickets"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
             className="focus:ring-primary/40 h-8 w-full rounded border border-gray-200 bg-white pr-3 pl-8 text-xs placeholder-gray-400 focus:ring-1 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-            readOnly
           />
         </div>
         <div className="relative" ref={searchSettingsRef}>

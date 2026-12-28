@@ -1,24 +1,9 @@
 import axios from "axios";
-import {
-  AlertCircle,
-  BotMessageSquare,
-  Eye,
-  EyeOff,
-  FileChartColumn,
-  Lightbulb,
-  Loader2,
-  Lock,
-  Mail,
-  Scale,
-  Ticket,
-  UsersRound,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { ThemeToggle } from "~/components/theme-toggle";
 import { Button } from "~/components/ui/button";
-import { getButtonClassNames } from "~/components/ui/button-styles";
 import { useAuth } from "~/contexts/authContext";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,15 +42,6 @@ function extractErrorMessage(err: unknown): string {
   if (err instanceof Error && err.message) return err.message;
   return "Something went wrong. Please try again.";
 }
-
-const features = [
-  { icon: BotMessageSquare, label: "AI Agent" },
-  { icon: UsersRound, label: "User Management" },
-  { icon: Ticket, label: "Ticket Management" },
-  { icon: Scale, label: "SLA" },
-  { icon: FileChartColumn, label: "Reports & Analytics" },
-  { icon: Lightbulb, label: "Knowledge Base" },
-];
 
 export function meta() {
   return [

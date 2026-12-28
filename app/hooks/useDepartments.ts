@@ -5,7 +5,10 @@ import { departmentService } from "~/api/services/department.service";
 import type { TeamUserStatus } from "./useUsersByRole";
 import type { Department } from "~/types/models/department";
 
-export function useDepartments(status: TeamUserStatus) {
+export function useDepartments(
+  status: TeamUserStatus,
+  organisationId?: string,
+) {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +17,11 @@ export function useDepartments(status: TeamUserStatus) {
     setLoading(true);
     setError(null);
     try {
-      const list = await departmentService.getDepartments({ status });
+      const list = organisationId
+        ? await departmentService.getDepartmentsByOrganisation(organisationId, {
+            status,
+          })
+        : await departmentService.getDepartments({ status });
       setDepartments(list);
     } catch (err) {
       setDepartments([]);
@@ -26,7 +33,7 @@ export function useDepartments(status: TeamUserStatus) {
     } finally {
       setLoading(false);
     }
-  }, [status]);
+  }, [status, organisationId]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
